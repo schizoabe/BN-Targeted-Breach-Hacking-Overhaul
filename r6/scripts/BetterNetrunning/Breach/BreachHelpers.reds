@@ -7,6 +7,8 @@ import BetterNetrunning.Utils.*
 import BetterNetrunning.Breach.*
 import BetterNetrunning.Marking.*
 import BetterNetrunning.Perks.*
+import BetterNetrunning.Network.*
+import GhostNET.*
 
 @addMethod(AccessPointControllerPS)
 public func GetMainframe() -> ref<AccessPointControllerPS> {
@@ -137,6 +139,15 @@ private final func HandleUnconsciousBreachSuccess(gi: GameInstance) -> Void {
     } else if pid == BNConstants.PROGRAM_SIGNAL_NOISE() {
       if IsDefined(markingSystem) { markingSystem.SetSignalNoiseTimer(60.0); }
       BNInfo("UnconsciousBreach", "Signal Noise — per-mark heat tick halved for 60s");
+    } else if pid == BNConstants.PROGRAM_BN_DATAMINE() {
+      let ghostNET: ref<GhostNETSystem> = GhostNETSystem.GetInstance(gi);
+      if IsDefined(ghostNET) {
+        let dataType: Int32 = NetworkStateUtils.RollDataMineType();
+        let amount: Int32 = RandRange(0, 4);
+        ghostNET.GrantDataMine(dataType, amount);
+        BNInfo("UnconsciousBreach", "DataMine — granted " + ToString(amount) + " type=" + ToString(dataType));
+        NetworkStateUtils.ShowDataMineNotification(gi, dataType, amount);
+      }
     }
     k += 1;
   }

@@ -39,7 +39,7 @@ public final func FilterPlayerPrograms(programs: script_ref<array<MinigameProgra
   }
 
   let npcPuppet: ref<ScriptedPuppet> = this.m_entity as ScriptedPuppet;
-  if IsDefined(npcPuppet) && npcPuppet.IsIncapacitated() && !npcPuppet.IsDead() {
+  if IsDefined(npcPuppet) && ScriptedPuppet.IsDefeated(npcPuppet) {
     if GameInstance.IsValid(gameInstance) {
       let perkSysNPC: ref<BNPerkSystem> = BNPerkSystem.GetInstance(gameInstance);
       if IsDefined(perkSysNPC) && perkSysNPC.GetPerkLevel(BNPerk.NeuralTap) <= 0 {
@@ -115,6 +115,14 @@ public final func FilterPlayerPrograms(programs: script_ref<array<MinigameProgra
       purge.actionID    = BNConstants.PROGRAM_BN_ICEPICK_V2();
       purge.programName = n"PurgeProtocol";
       ArrayPush(Deref(programs), purge);
+    }
+
+    let dmLevelUNPC: Int32 = IsDefined(perkSysP) ? perkSysP.GetPerkLevel(BNPerk.DataMineProtocol) : 0;
+    if dmLevelUNPC > 0 {
+      let dataMineUNPC: MinigameProgramData;
+      dataMineUNPC.actionID    = BNConstants.PROGRAM_BN_DATAMINE();
+      dataMineUNPC.programName = n"BN_DataMine";
+      ArrayPush(Deref(programs), dataMineUNPC);
     }
 
     let displayedDaemons: array<TweakDBID>;

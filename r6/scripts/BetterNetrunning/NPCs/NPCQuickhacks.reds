@@ -126,6 +126,10 @@ private final func CalculateNPCHackPermissions() -> NPCHackPermissions {
     }
   }
 
+  if !permissions.isBreached && this.m_bnNPCIceDefeated {
+    permissions.isBreached = true;
+  }
+
   let logOwner: wref<ScriptedPuppet> = this.GetOwnerEntity() as ScriptedPuppet;
   BNInfo("NPCPermissions",
     "CalculateNPCHackPermissions: npc=" + (IsDefined(logOwner) ? TDBID.ToStringDEBUG(logOwner.GetRecordID()) : "<unknown>")

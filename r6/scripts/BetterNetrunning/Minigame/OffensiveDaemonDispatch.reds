@@ -71,8 +71,9 @@ private final func BNDispatchCameraOffensiveDaemons(
     if IsDefined(entity) {
       let ps: ref<ScriptableDeviceComponentPS> = entity.GetDevicePS();
       let sharedPS: ref<SharedGameplayPS> = ps;
+
       if IsDefined(ps) && IsDefined(sharedPS)
-          && sharedPS.m_betterNetrunningUnlockTimestampCameras > 0.0 {
+          && sharedPS.m_bnIceDefeated {
 
         if hasShutdown {
           let action: ref<ScriptableDeviceAction> = ps.ActionProgramSetDeviceOff();
@@ -121,7 +122,9 @@ private final func BNDispatchTurretOffensiveDaemons(
     let entity: ref<Device> = GameInstance.FindEntityByID(gi, turrets[ti].entityID) as Device;
     if IsDefined(entity) {
       let ps: ref<ScriptableDeviceComponentPS> = entity.GetDevicePS();
-      if IsDefined(ps) && ps.m_betterNetrunningUnlockTimestampTurrets > 0.0 {
+      let sharedPS: ref<SharedGameplayPS> = ps;
+
+      if IsDefined(ps) && IsDefined(sharedPS) && sharedPS.m_bnIceDefeated {
         if hasShutdown {
           let action: ref<ScriptableDeviceAction> = ps.ActionProgramSetDeviceOff();
           action.RegisterAsRequester(entity.GetEntityID());

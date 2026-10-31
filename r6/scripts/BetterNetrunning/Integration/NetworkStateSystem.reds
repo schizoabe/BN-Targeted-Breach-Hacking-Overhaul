@@ -200,7 +200,7 @@ public abstract class NetworkStateUtils {
     return roll < 50 ? 0 : (roll < 62 ? 1 : (roll < 75 ? 2 : (roll < 87 ? 3 : 4)));
   }
 
-  private static func ShowDataMineNotification(gameInstance: GameInstance, dataType: Int32, amount: Int32) -> Void {
+  public static func ShowDataMineNotification(gameInstance: GameInstance, dataType: Int32, amount: Int32) -> Void {
     let typeKey: CName;
     if dataType == 0      { typeKey = n"Better-Netrunning-DataMine-Type-0"; }
     else { if dataType == 1 { typeKey = n"Better-Netrunning-DataMine-Type-1"; }
