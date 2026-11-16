@@ -8,6 +8,7 @@ import BetterNetrunning.Utils.*
 import BetterNetrunning.Breach.*
 import BetterNetrunning.Network.*
 import BetterNetrunning.Marking.*
+import BetterNetrunning.Integration.*
 
 @wrapMethod(ScriptedPuppetPS)
 public func OnSetExposeQuickHacks(evt: ref<SetExposeQuickHacks>) -> EntityNotificationType {
@@ -99,6 +100,8 @@ private final func CalculateNPCHackPermissions() -> NPCHackPermissions {
     BNInfo("TurnAuthFix", "One-time NPC re-lock applied");
   }
 
+  this.BN_CheckAndResetExpiredBreach();
+
   let permissions: NPCHackPermissions;
   let gameInstance: GameInstance = this.GetGameInstance();
 
@@ -111,6 +114,10 @@ private final func CalculateNPCHackPermissions() -> NPCHackPermissions {
   } else if !permissions.isBreached {
 
     let deviceLink: ref<SharedGameplayPS> = this.GetDeviceLink();
+    if IsDefined(deviceLink) {
+
+      BreachStatusUtils.CheckAndResetExpiredICE(deviceLink);
+    }
     if IsDefined(deviceLink) && deviceLink.m_betterNetrunningUnlockTimestampNPCs > 0.0 {
       let unlockDurationHours: Int32 = BetterNetrunningSettings.QuickhackUnlockDurationHours();
       if unlockDurationHours == 0 {
@@ -128,6 +135,13 @@ private final func CalculateNPCHackPermissions() -> NPCHackPermissions {
 
   if !permissions.isBreached && this.m_bnNPCIceDefeated {
     permissions.isBreached = true;
+  }
+
+  if !permissions.isBreached {
+    let streetHackTarget: wref<ScriptedPuppet> = this.GetOwnerEntity() as ScriptedPuppet;
+    if IsDefined(streetHackTarget) && StreetHackSystem.IsPositionHacked(gameInstance, streetHackTarget.GetWorldPosition()) {
+      permissions.isBreached = true;
+    }
   }
 
   let logOwner: wref<ScriptedPuppet> = this.GetOwnerEntity() as ScriptedPuppet;

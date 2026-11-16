@@ -6,6 +6,7 @@ import BetterNetrunningConfig.*
 import BetterNetrunning.Core.*
 import BetterNetrunning.Utils.*
 import BetterNetrunning.Breach.*
+import BetterNetrunning.Integration.*
 
 @addMethod(ScriptableDeviceComponentPS)
 public final func IsBreached() -> Bool {
@@ -70,9 +71,20 @@ private final func CalculateDevicePermissions(deviceInfo: DeviceBreachInfo) -> D
   let permissions: DevicePermissions;
   let sharedPS: ref<SharedGameplayPS> = this;
 
+  BreachStatusUtils.CheckAndResetExpiredICE(sharedPS);
+
   permissions.allowCameras = BreachStatusUtils.IsCamerasBreached(sharedPS);
   permissions.allowTurrets = BreachStatusUtils.IsTurretsBreached(sharedPS);
   permissions.allowBasicDevices = BreachStatusUtils.IsBasicBreached(sharedPS);
+
+  if !permissions.allowCameras || !permissions.allowTurrets || !permissions.allowBasicDevices {
+    let ownerEntity: wref<GameObject> = this.GetOwnerEntityWeak() as GameObject;
+    if IsDefined(ownerEntity) && StreetHackSystem.IsPositionHacked(this.GetGameInstance(), ownerEntity.GetWorldPosition()) {
+      permissions.allowCameras = true;
+      permissions.allowTurrets = true;
+      permissions.allowBasicDevices = true;
+    }
+  }
 
   return permissions;
 }

@@ -12,6 +12,19 @@ MinigameAction.BN_ExitProtocol:
   type: MinigameAction.Both
   complexity: 70.0
 
+Interactions.BNGainAccess:
+  $base: Interactions.NetworkGainAccessProgram
+  caption: LocKey#Better-Netrunning-GainAccess-Name
+  description: LocKey#Better-Netrunning-GainAccess-Description
+  captionIcon: ChoiceCaptionParts.DoorAuthorizationIcon
+
+MinigameAction.BN_GainAccess:
+  $base: MinigameAction.NetworkLowerICEMajor
+  objectActionUI: Interactions.BNGainAccess
+  completionEffects: []
+  type: MinigameAction.Both
+  complexity: 70.0
+
 Interactions.BNOffloadProtocol:
   $base: Interactions.NetworkGainAccessProgram
   caption: LocKey#Better-Netrunning-OffloadProtocol-Name

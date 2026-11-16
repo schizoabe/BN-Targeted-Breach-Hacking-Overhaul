@@ -298,10 +298,7 @@ protected cb func OnStatPoolAdded() -> Bool {
 
   let actionID: TweakDBID = this.m_action.GetObjectActionID();
 
-  if Equals(actionID, t"AIQuickHack.HackReveal")
-      || Equals(actionID, t"AIQuickHack.HackRevealPosition")
-      || Equals(actionID, t"AIQuickHack.PreventionHackRevealPosition")
-      || Equals(actionID, t"AIQuickHack.BlackICE_RAMDrain") {
+  if Equals(actionID, t"AIQuickHack.BlackICE_RAMDrain") {
     return result;
   }
 

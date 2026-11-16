@@ -265,7 +265,7 @@ public class MarkingStateSystem extends ScriptableSystem {
   public func ShowHUDPanel() -> Void {
     let testSys: ref<BNTestPanelSystem> = GameInstance.GetScriptableSystemsContainer(this.GetGameInstance())
         .Get(n"BetterNetrunning.UI.BNTestPanelSystem") as BNTestPanelSystem;
-    if IsDefined(testSys) { testSys.ShowTestPanel(0.0); }
+    if IsDefined(testSys) { testSys.ShowExclusive(0.0); }
   }
 
   public func RefreshHUDPanel() -> Void {

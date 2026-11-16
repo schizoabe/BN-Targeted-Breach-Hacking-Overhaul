@@ -9,7 +9,27 @@ import BetterNetrunning.Network.*
 @addMethod(ScriptedPuppetPS)
 public func BN_StampSJKIBreached() -> Void {
     this.m_sjkiNPCSubnetBreached = true;
+    this.m_betterNetrunningNPCUnlockTimestamp = TimeUtils.GetCurrentTimestamp(this.GetGameInstance());
     BNDebug("TargetedBreachUtils", "SJKI NPC breach flag stamped");
+}
+
+@addMethod(ScriptedPuppetPS)
+public func BN_CheckAndResetExpiredBreach() -> Void {
+    let ts: Float = this.m_betterNetrunningNPCUnlockTimestamp;
+    if ts <= 0.0 {
+        return;
+    }
+
+    if BreachStatusUtils.IsBreachedWithExpiration(ts, this.GetGameInstance()) {
+        return;
+    }
+
+    this.m_quickHacksExposed                   = false;
+    this.m_sjkiNPCSubnetBreached                = false;
+    this.m_bnNPCIceDefeated                     = false;
+    this.m_bnNPCIceHitsApplied                  = 0;
+    this.m_betterNetrunningNPCUnlockTimestamp   = 0.0;
+    BNDebug("TargetedBreachUtils", "NPC breach expired — relocked");
 }
 
 public abstract class TargetedBreachUtils {

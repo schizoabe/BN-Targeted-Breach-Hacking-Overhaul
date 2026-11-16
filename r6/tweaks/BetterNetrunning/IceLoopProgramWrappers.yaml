@@ -1,0 +1,25 @@
+
+MinigameProgram.BNIceLoop_Fracture:
+  $base: minigame_v2.DefaultItemMinigame_inline0
+  program: MinigameAction.BNIcepickV1
+  charactersChain: [-1, -1, -1]
+
+MinigameProgram.BNIceLoop_Purge:
+  $base: minigame_v2.DefaultItemMinigame_inline0
+  program: MinigameAction.BNIcepickV2
+  charactersChain: [-1, -1, -1, -1]
+
+MinigameProgram.BNIceLoop_Sunder:
+  $base: minigame_v2.DefaultItemMinigame_inline0
+  program: MinigameAction.BNIcepickV3
+  charactersChain: [-1, -1, -1, -1, -1]
+
+MinigameProgram.BNIceLoop_Exit:
+  $base: minigame_v2.DefaultItemMinigame_inline0
+  program: MinigameAction.BN_ExitProtocol
+  charactersChain: [-1, -1, -1]
+
+MinigameProgram.BNIceLoop_GainAccess:
+  $base: minigame_v2.DefaultItemMinigame_inline0
+  program: MinigameAction.BN_GainAccess
+  charactersChain: [-1, -1, -1, -1]

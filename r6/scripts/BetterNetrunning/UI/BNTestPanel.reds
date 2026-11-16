@@ -643,6 +643,54 @@ public class BNTestPanel {
         this.m_animProxy = this.m_canvas.PlayAnimation(def);
     }
 
+    private func PlayShowAnimationInstant() -> Void {
+        let wasAnimating = IsDefined(this.m_animProxy) && this.m_animProxy.IsPlaying();
+        if wasAnimating { this.m_animProxy.Stop(); }
+
+        this.m_canvas.SetOpacity(0.0);
+        this.m_canvas.SetVisible(true);
+
+        let def = new inkAnimDef();
+
+        let scaleIn = new inkAnimScale();
+        scaleIn.SetStartScale(new Vector2(1.0, 0.0));
+        scaleIn.SetEndScale(new Vector2(1.0, 1.0));
+        scaleIn.SetDuration(0.35);
+        scaleIn.SetType(inkanimInterpolationType.Exponential);
+        scaleIn.SetMode(inkanimInterpolationMode.EasyOut);
+        def.AddInterpolator(scaleIn);
+
+        let opacIn = new inkAnimTransparency();
+        opacIn.SetStartTransparency(0.0);
+        opacIn.SetEndTransparency(1.0);
+        opacIn.SetDuration(0.25);
+        opacIn.SetType(inkanimInterpolationType.Linear);
+        opacIn.SetMode(inkanimInterpolationMode.EasyOut);
+        def.AddInterpolator(opacIn);
+
+        this.m_animProxy = this.m_canvas.PlayAnimation(def);
+    }
+
+    public func ShowInstant(gi: GameInstance, counterBreachTime: Float) -> Void {
+        if !IsDefined(this.m_canvas) { return; }
+        this.m_isVisible = true;
+
+        let mss: ref<MarkingStateSystem> = GameInstance.GetScriptableSystemsContainer(gi)
+            .Get(BNConstants.CLASS_MARKING_STATE_SYSTEM()) as MarkingStateSystem;
+        if IsDefined(mss) {
+            this.UpdateContent(
+                gi,
+                mss.GetSessionHeat(),
+                mss.GetHidePresenceTimer(),
+                mss.GetDisarmICETimer(),
+                mss.GetSignalNoiseTimer(),
+                counterBreachTime
+            );
+        }
+
+        this.PlayShowAnimationInstant();
+    }
+
     public func Refresh(gi: GameInstance, counterBreachTime: Float) -> Void {
         if !IsDefined(this.m_canvas) || !this.m_isVisible { return; }
 
@@ -666,6 +714,8 @@ public class BNTestPanel {
         this.m_canvas.SetOpacity(scanning ? 0.12 : 1.0);
         BNInfo("ScanDim", "SetScanDim(panel): opacity set to " + ToString(scanning ? 0.12 : 1.0));
     }
+
+    public func IsVisible() -> Bool { return this.m_isVisible; }
 
     public func Hide() -> Void {
         if !IsDefined(this.m_canvas) { return; }
@@ -748,6 +798,38 @@ public class BNTestPanelSystem extends ScriptableSystem {
         if IsDefined(this.m_panel) {
             this.m_panel.Show(this.GetGameInstance(), counterBreachTime);
         }
+    }
+
+    public func ShowTestPanelInstant(counterBreachTime: Float) -> Void {
+        if IsDefined(this.m_panel) {
+            this.m_panel.ShowInstant(this.GetGameInstance(), counterBreachTime);
+        }
+    }
+
+    public func ShowExclusive(counterBreachTime: Float) -> Void {
+        let gi: GameInstance = this.GetGameInstance();
+        let logSys: ref<ICEScoutLogSystem> = GameInstance.GetScriptableSystemsContainer(gi)
+            .Get(n"BetterNetrunning.Marking.ICEScoutLogSystem") as ICEScoutLogSystem;
+        if IsDefined(logSys) {
+            logSys.SetTestPanelActive(true);
+            if logSys.IsVisible() { logSys.Hide(); }
+        }
+        this.ShowTestPanel(counterBreachTime);
+    }
+
+    public func ShowExclusiveInstant(counterBreachTime: Float) -> Void {
+        let gi: GameInstance = this.GetGameInstance();
+        let logSys: ref<ICEScoutLogSystem> = GameInstance.GetScriptableSystemsContainer(gi)
+            .Get(n"BetterNetrunning.Marking.ICEScoutLogSystem") as ICEScoutLogSystem;
+        if IsDefined(logSys) {
+            logSys.SetTestPanelActive(true);
+            if logSys.IsVisible() { logSys.Hide(); }
+        }
+        this.ShowTestPanelInstant(counterBreachTime);
+    }
+
+    public func IsVisible() -> Bool {
+        return IsDefined(this.m_panel) && this.m_panel.IsVisible();
     }
 
     public func Refresh(counterBreachTime: Float) -> Void {

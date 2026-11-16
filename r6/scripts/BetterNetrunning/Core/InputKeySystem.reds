@@ -12,6 +12,7 @@ public class BNInputKeySystem extends ScriptableSystem {
     private let m_toggleHUDPanelsKey:   EInputKey;
     private let m_cycleCascadeQHKey:    EInputKey;
     private let m_dumpRAMForICEKey:     EInputKey;
+    private let m_swapHUDPanelKey:      EInputKey;
 
     public static func GetInstance(gi: GameInstance) -> ref<BNInputKeySystem> {
         return GameInstance.GetScriptableSystemsContainer(gi).Get(n"BetterNetrunning.Core.BNInputKeySystem") as BNInputKeySystem;
@@ -42,6 +43,8 @@ public class BNInputKeySystem extends ScriptableSystem {
             BNInputActions.CycleCascadeQH(gi);
         } else if Equals(key, this.m_dumpRAMForICEKey) {
             BNInputActions.DumpRAMForICE(gi);
+        } else if Equals(key, this.m_swapHUDPanelKey) {
+            BNInputActions.SwapHUDPanel(gi);
         }
     }
 
@@ -51,6 +54,7 @@ public class BNInputKeySystem extends ScriptableSystem {
     public func SetToggleHUDPanelsKey(key: EInputKey) -> Void { this.m_toggleHUDPanelsKey = key; }
     public func SetCycleCascadeQHKey(key: EInputKey) -> Void  { this.m_cycleCascadeQHKey  = key; }
     public func SetDumpRAMForICEKey(key: EInputKey) -> Void   { this.m_dumpRAMForICEKey   = key; }
+    public func SetSwapHUDPanelKey(key: EInputKey) -> Void    { this.m_swapHUDPanelKey    = key; }
 }
 
 public class BNInputActions {
@@ -93,6 +97,10 @@ public class BNInputActions {
         else if nextMode == 1 { label = GetLocalizedTextByKey(n"Better-Netrunning-Alert-Mode-Attack"); }
         else                  { label = GetLocalizedTextByKey(n"Better-Netrunning-Alert-Mode-Defend"); }
         if IsDefined(cbs) { cbs.ShowWarning(GetLocalizedTextByKey(n"Better-Netrunning-Alert-BreachModePrefix") + label); }
+
+        let testSys: ref<BNTestPanelSystem> = GameInstance.GetScriptableSystemsContainer(gi)
+            .Get(n"BetterNetrunning.UI.BNTestPanelSystem") as BNTestPanelSystem;
+        if IsDefined(testSys) { testSys.Refresh(0.0); }
     }
 
     public static func CycleCascadeQH(gi: GameInstance) -> Void {
@@ -169,7 +177,7 @@ public class BNInputActions {
         let logSys  = GameInstance.GetScriptableSystemsContainer(gi).Get(n"BetterNetrunning.Marking.ICEScoutLogSystem") as ICEScoutLogSystem;
         let testSys = GameInstance.GetScriptableSystemsContainer(gi).Get(n"BetterNetrunning.UI.BNTestPanelSystem") as BNTestPanelSystem;
         let bootSys = GameInstance.GetScriptableSystemsContainer(gi).Get(n"BetterNetrunning.UI.BNBootSystem") as BNBootSystem;
-        let visible = IsDefined(logSys) && logSys.IsVisible();
+        let visible = (IsDefined(logSys) && logSys.IsVisible()) || (IsDefined(testSys) && testSys.IsVisible());
         if visible {
 
             if IsDefined(bootSys) { bootSys.Abort(); }
@@ -180,8 +188,25 @@ public class BNInputActions {
             let player = GameInstance.GetPlayerSystem(gi).GetLocalPlayerMainGameObject() as PlayerPuppet;
             if !BNInputActions.HasCyberdeck(player) { return; }
             if IsDefined(bootSys) { bootSys.Show(); }
-            if IsDefined(testSys) { testSys.ShowTestPanel(0.0); }
-            if IsDefined(logSys)  { logSys.Show(); }
+            if IsDefined(logSys) && logSys.IsScoutActive() {
+                logSys.Show();
+            } else if IsDefined(testSys) {
+                testSys.ShowTestPanel(0.0);
+            };
+        }
+    }
+
+    public static func SwapHUDPanel(gi: GameInstance) -> Void {
+        let logSys  = GameInstance.GetScriptableSystemsContainer(gi).Get(n"BetterNetrunning.Marking.ICEScoutLogSystem") as ICEScoutLogSystem;
+        let testSys = GameInstance.GetScriptableSystemsContainer(gi).Get(n"BetterNetrunning.UI.BNTestPanelSystem") as BNTestPanelSystem;
+        if !IsDefined(logSys) || !IsDefined(testSys) { return; }
+
+        if !logSys.IsVisible() && !testSys.IsVisible() { return; }
+        if logSys.IsVisible() {
+            testSys.ShowExclusiveInstant(0.0);
+        } else {
+            logSys.ClaimExclusiveSlot(gi);
+            logSys.ShowInstant(gi);
         }
     }
 }

@@ -27,6 +27,9 @@ public persistent let m_betterNetrunningNPCBreachFailedTimestamp: Float;
 @addField(ScriptedPuppetPS)
 public persistent let m_sjkiNPCSubnetBreached: Bool;
 
+@addField(ScriptedPuppetPS)
+public persistent let m_betterNetrunningNPCUnlockTimestamp: Float;
+
 @addField(SharedGameplayPS)
 public persistent let m_betterNetrunningRemoteBreachFailedTimestamp: Float;
 
@@ -138,19 +141,36 @@ public abstract class BreachStatusUtils {
   }
 
   public static func IsBasicBreached(sharedPS: ref<SharedGameplayPS>) -> Bool {
-    return BreachStatusUtils.IsBreached(sharedPS.m_betterNetrunningUnlockTimestampBasic);
+    return BreachStatusUtils.IsBreachedWithExpiration(sharedPS.m_betterNetrunningUnlockTimestampBasic, sharedPS.GetGameInstance());
   }
 
   public static func IsNPCsBreached(sharedPS: ref<SharedGameplayPS>) -> Bool {
-    return BreachStatusUtils.IsBreached(sharedPS.m_betterNetrunningUnlockTimestampNPCs);
+    return BreachStatusUtils.IsBreachedWithExpiration(sharedPS.m_betterNetrunningUnlockTimestampNPCs, sharedPS.GetGameInstance());
   }
 
   public static func IsCamerasBreached(sharedPS: ref<SharedGameplayPS>) -> Bool {
-    return BreachStatusUtils.IsBreached(sharedPS.m_betterNetrunningUnlockTimestampCameras);
+    return BreachStatusUtils.IsBreachedWithExpiration(sharedPS.m_betterNetrunningUnlockTimestampCameras, sharedPS.GetGameInstance());
   }
 
   public static func IsTurretsBreached(sharedPS: ref<SharedGameplayPS>) -> Bool {
-    return BreachStatusUtils.IsBreached(sharedPS.m_betterNetrunningUnlockTimestampTurrets);
+    return BreachStatusUtils.IsBreachedWithExpiration(sharedPS.m_betterNetrunningUnlockTimestampTurrets, sharedPS.GetGameInstance());
+  }
+
+  public static func CheckAndResetExpiredICE(sharedPS: ref<SharedGameplayPS>) -> Void {
+    if !sharedPS.m_bnIceDefeated {
+      return;
+    }
+
+    let gi: GameInstance = sharedPS.GetGameInstance();
+    if BreachStatusUtils.IsBreachedWithExpiration(sharedPS.m_betterNetrunningUnlockTimestampBasic, gi)
+        || BreachStatusUtils.IsBreachedWithExpiration(sharedPS.m_betterNetrunningUnlockTimestampCameras, gi)
+        || BreachStatusUtils.IsBreachedWithExpiration(sharedPS.m_betterNetrunningUnlockTimestampTurrets, gi)
+        || BreachStatusUtils.IsBreachedWithExpiration(sharedPS.m_betterNetrunningUnlockTimestampNPCs, gi) {
+      return;
+    }
+
+    sharedPS.m_bnIceDefeated    = false;
+    sharedPS.m_bnIceHitsApplied = 0;
   }
 }
 

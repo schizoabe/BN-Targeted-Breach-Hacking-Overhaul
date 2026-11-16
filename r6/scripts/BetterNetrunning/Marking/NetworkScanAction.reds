@@ -55,8 +55,6 @@ public class BNMarkNPCAction extends PuppetAction {
     let container: ref<ScriptableSystemsContainer> = GameInstance.GetScriptableSystemsContainer(gameInstance);
     let logSys: ref<ICEScoutLogSystem> = container.Get(n"BetterNetrunning.Marking.ICEScoutLogSystem") as ICEScoutLogSystem;
     if IsDefined(logSys) { logSys.ShowIfNew(); }
-    let testSys: ref<BNTestPanelSystem> = container.Get(n"BetterNetrunning.UI.BNTestPanelSystem") as BNTestPanelSystem;
-    if IsDefined(testSys) { testSys.ShowTestPanel(0.0); }
   }
 }
 
@@ -273,8 +271,6 @@ public class BNMarkDeviceAction extends PuppetAction {
     let container: ref<ScriptableSystemsContainer> = GameInstance.GetScriptableSystemsContainer(gameInstance);
     let logSys: ref<ICEScoutLogSystem> = container.Get(n"BetterNetrunning.Marking.ICEScoutLogSystem") as ICEScoutLogSystem;
     if IsDefined(logSys) { logSys.ShowIfNew(); }
-    let testSys: ref<BNTestPanelSystem> = container.Get(n"BetterNetrunning.UI.BNTestPanelSystem") as BNTestPanelSystem;
-    if IsDefined(testSys) { testSys.ShowTestPanel(0.0); }
   }
 }
 
@@ -346,10 +342,10 @@ public class BNUnmarkDeviceAction extends PuppetAction {
 public final func GetRemoteActions(out outActions: array<ref<DeviceAction>>, const context: script_ref<GetActionsContext>) -> Void {
   wrappedMethod(outActions, context);
 
-  BNDebug("NetworkScan", "GetRemoteActions: entered for " + NameToString(this.GetClassName()));
+  BNTrace("NetworkScan", "GetRemoteActions: entered for " + NameToString(this.GetClassName()));
 
   if IsDefined(this as AccessPointControllerPS) {
-    BNDebug("NetworkScan", "GetRemoteActions: skipped — is AccessPointControllerPS");
+    BNTrace("NetworkScan", "GetRemoteActions: skipped — is AccessPointControllerPS");
     return;
   }
 
@@ -386,7 +382,7 @@ public final func GetRemoteActions(out outActions: array<ref<DeviceAction>>, con
   let isMarked: Bool = mss.IsMark(deviceEntity.GetEntityID(), subnetType);
   let player: ref<PlayerPuppet> = GetPlayer(gi);
 
-  BNDebug("NetworkScan", "GetRemoteActions: injecting " + (isMarked ? "Unmark" : "Mark") + " for " + GetLocalizedText(deviceEntity.GetDisplayName()));
+  BNTrace("NetworkScan", "GetRemoteActions: injecting " + (isMarked ? "Unmark" : "Mark") + " for " + GetLocalizedText(deviceEntity.GetDisplayName()));
 
   if isMarked {
     let action: ref<BNUnmarkDeviceAction> = new BNUnmarkDeviceAction();
@@ -399,7 +395,7 @@ public final func GetRemoteActions(out outActions: array<ref<DeviceAction>>, con
       action.SetInactiveWithReason(false, BNConstants.LOCKEY_RAM_INSUFFICIENT());
     }
     ArrayPush(outActions, action);
-    BNDebug("NetworkScan", "GetRemoteActions: pushed BNUnmarkDeviceAction, outActions size=" + ToString(ArraySize(outActions)));
+    BNTrace("NetworkScan", "GetRemoteActions: pushed BNUnmarkDeviceAction, outActions size=" + ToString(ArraySize(outActions)));
   } else {
     let action: ref<BNMarkDeviceAction> = new BNMarkDeviceAction();
     action.SetUp(this);
@@ -411,7 +407,7 @@ public final func GetRemoteActions(out outActions: array<ref<DeviceAction>>, con
       action.SetInactiveWithReason(false, BNConstants.LOCKEY_RAM_INSUFFICIENT());
     }
     ArrayPush(outActions, action);
-    BNDebug("NetworkScan", "GetRemoteActions: pushed BNMarkDeviceAction, outActions size=" + ToString(ArraySize(outActions)));
+    BNTrace("NetworkScan", "GetRemoteActions: pushed BNMarkDeviceAction, outActions size=" + ToString(ArraySize(outActions)));
   }
 }
 
@@ -421,11 +417,11 @@ public let m_bnInjectMarkHacks: Bool;
 @wrapMethod(QuickHackableHelper)
 public final static func TranslateActionsIntoQuickSlotCommands(const actions: array<ref<DeviceAction>>, commands: script_ref<array<ref<QuickhackData>>>, gameObject: ref<GameObject>, scriptableComponentPS: ref<ScriptableDeviceComponentPS>) -> Void {
   let player: ref<PlayerPuppet> = GetPlayer(gameObject.GetGame());
-  BNDebug("NetworkScan", "TranslateActionsIntoQuickSlotCommands: entered, incoming actions=" + ToString(ArraySize(actions)) + " playerDefined=" + ToString(IsDefined(player)));
+  BNTrace("NetworkScan", "TranslateActionsIntoQuickSlotCommands: entered, incoming actions=" + ToString(ArraySize(actions)) + " playerDefined=" + ToString(IsDefined(player)));
   if IsDefined(player) { player.m_bnInjectMarkHacks = true; }
   wrappedMethod(actions, commands, gameObject, scriptableComponentPS);
   if IsDefined(player) { player.m_bnInjectMarkHacks = false; }
-  BNDebug("NetworkScan", "TranslateActionsIntoQuickSlotCommands: finished, commands=" + ToString(ArraySize(Deref(commands))));
+  BNTrace("NetworkScan", "TranslateActionsIntoQuickSlotCommands: finished, commands=" + ToString(ArraySize(Deref(commands))));
 }
 
 @wrapMethod(RPGManager)
@@ -433,7 +429,7 @@ public final static func GetPlayerQuickHackListWithQuality(player: wref<PlayerPu
   let list: array<PlayerQuickhackData> = wrappedMethod(player);
   if !IsDefined(player) || !player.m_bnInjectMarkHacks { return list; }
 
-  BNDebug("NetworkScan", "GetPlayerQuickHackListWithQuality: flag set, injecting BNMarkDevice/BNUnmarkDevice records");
+  BNTrace("NetworkScan", "GetPlayerQuickHackListWithQuality: flag set, injecting BNMarkDevice/BNUnmarkDevice records");
 
   let ids: array<TweakDBID>;
   ArrayPush(ids, t"QuickHack.BNMarkDevice");
@@ -452,7 +448,7 @@ public final static func GetPlayerQuickHackListWithQuality(player: wref<PlayerPu
       BNWarn("NetworkScan", "GetPlayerQuickHackListWithQuality: record not found for " + TDBID.ToStringDEBUG(ids[i]));
     } else if !present {
       ArrayPush(list, new PlayerQuickhackData(ItemID.None(), record, 5));
-      BNDebug("NetworkScan", "GetPlayerQuickHackListWithQuality: injected " + TDBID.ToStringDEBUG(ids[i]));
+      BNTrace("NetworkScan", "GetPlayerQuickHackListWithQuality: injected " + TDBID.ToStringDEBUG(ids[i]));
     }
     i += 1;
   }

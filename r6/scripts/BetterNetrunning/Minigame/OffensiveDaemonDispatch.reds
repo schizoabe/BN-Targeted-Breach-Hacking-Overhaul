@@ -7,6 +7,7 @@ import BetterNetrunning.Logging.*
 import BetterNetrunning.Marking.*
 import BetterNetrunning.Perks.*
 import BetterNetrunning.CounterBreach.*
+import BetterNetrunning.Integration.*
 
 @addMethod(ScriptableDeviceComponentPS)
 public final func BNDispatchOffensiveDaemons() -> Void {
@@ -73,7 +74,7 @@ private final func BNDispatchCameraOffensiveDaemons(
       let sharedPS: ref<SharedGameplayPS> = ps;
 
       if IsDefined(ps) && IsDefined(sharedPS)
-          && sharedPS.m_bnIceDefeated {
+          && (sharedPS.m_bnIceDefeated || StreetHackSystem.IsPositionHacked(gi, entity.GetWorldPosition())) {
 
         if hasShutdown {
           let action: ref<ScriptableDeviceAction> = ps.ActionProgramSetDeviceOff();
@@ -124,7 +125,8 @@ private final func BNDispatchTurretOffensiveDaemons(
       let ps: ref<ScriptableDeviceComponentPS> = entity.GetDevicePS();
       let sharedPS: ref<SharedGameplayPS> = ps;
 
-      if IsDefined(ps) && IsDefined(sharedPS) && sharedPS.m_bnIceDefeated {
+      if IsDefined(ps) && IsDefined(sharedPS)
+          && (sharedPS.m_bnIceDefeated || StreetHackSystem.IsPositionHacked(gi, entity.GetWorldPosition())) {
         if hasShutdown {
           let action: ref<ScriptableDeviceAction> = ps.ActionProgramSetDeviceOff();
           action.RegisterAsRequester(entity.GetEntityID());
@@ -177,7 +179,7 @@ private final func BNDispatchNPCOffensiveDaemons(
     let puppet: ref<ScriptedPuppet> = GameInstance.FindEntityByID(gi, npcs[ni].entityID) as ScriptedPuppet;
     if IsDefined(puppet) {
       let npcPS: ref<ScriptedPuppetPS> = puppet.GetPuppetPS();
-      if IsDefined(npcPS) && npcPS.m_bnNPCIceDefeated {
+      if IsDefined(npcPS) && (npcPS.m_bnNPCIceDefeated || StreetHackSystem.IsPositionHacked(gi, puppet.GetWorldPosition())) {
         StatusEffectHelper.ApplyStatusEffect(puppet, effectID, player.GetEntityID());
         dispatched += 1;
         BNDebug("OffensiveDaemonDispatch", "EntropyProtocol Tier " + ToString(perkLevel) + " applied to NPC[" + ToString(ni) + "]");
@@ -228,7 +230,7 @@ private final func BNDispatchCascadeProtocol(
     let puppet: ref<ScriptedPuppet> = GameInstance.FindEntityByID(gi, npcs[ni].entityID) as ScriptedPuppet;
     if IsDefined(puppet) && !puppet.IsDead() {
       let npcPS: ref<ScriptedPuppetPS> = puppet.GetPuppetPS();
-      if IsDefined(npcPS) && npcPS.m_bnNPCIceDefeated {
+      if IsDefined(npcPS) && (npcPS.m_bnNPCIceDefeated || StreetHackSystem.IsPositionHacked(gi, puppet.GetWorldPosition())) {
         let data: ref<QuickhackData> = RPGManager.CreateSimpleQuickhackData(playerPuppet, puppet, selectedAction);
         if IsDefined(data) {
           if dispatched == 0 {

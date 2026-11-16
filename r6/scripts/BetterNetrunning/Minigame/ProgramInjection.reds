@@ -10,6 +10,18 @@ import BetterNetrunning.Network.*
 import BetterNetrunning.Integration.*
 import BetterNetrunning.Perks.*
 
+private func AnyMarkedEntityStreetHacked(gi: GameInstance, ids: array<EntityID>) -> Bool {
+  let i: Int32 = 0;
+  while i < ArraySize(ids) {
+    let ent: ref<GameObject> = GameInstance.FindEntityByID(gi, ids[i]) as GameObject;
+    if IsDefined(ent) && StreetHackSystem.IsPositionHacked(gi, ent.GetWorldPosition()) {
+      return true;
+    }
+    i += 1;
+  }
+  return false;
+}
+
 @addField(ScriptableDeviceComponentPS)
 public let m_bnDaemonsInjected: Bool;
 
@@ -136,7 +148,7 @@ public final func InjectBetterNetrunningPrograms(programs: script_ref<array<Mini
       && markingSystem.IsAttackMode()
       && !IsDefined(this.m_entity as ScriptedPuppet)
       && markingSystem.HasMarkedCameras()
-      && markingSystem.AnyMarkedCameraStamped() {
+      && (markingSystem.AnyMarkedCameraStamped() || AnyMarkedEntityStreetHacked(gameInstance, markingSystem.GetMarkedCameras())) {
     let hasShutdown:    Bool = false;
     let hasMalfunction: Bool = false;
     let dp: Int32 = 0;
@@ -169,7 +181,7 @@ public final func InjectBetterNetrunningPrograms(programs: script_ref<array<Mini
       && markingSystem.IsAttackMode()
       && !IsDefined(this.m_entity as ScriptedPuppet)
       && markingSystem.HasMarkedDefense()
-      && markingSystem.AnyMarkedTurretStamped() {
+      && (markingSystem.AnyMarkedTurretStamped() || AnyMarkedEntityStreetHacked(gameInstance, markingSystem.GetMarkedDefense())) {
     let hasTurretShutdown: Bool = false;
     let hasTurretFriendly: Bool = false;
     let tp: Int32 = 0;
@@ -205,7 +217,7 @@ public final func InjectBetterNetrunningPrograms(programs: script_ref<array<Mini
       && markingSystem.IsAttackMode()
       && !IsDefined(this.m_entity as ScriptedPuppet)
       && markingSystem.HasMarkedNPCs()
-      && markingSystem.AnyMarkedNPCStamped()
+      && (markingSystem.AnyMarkedNPCStamped() || AnyMarkedEntityStreetHacked(gameInstance, markingSystem.GetMarkedNPCs()))
       && epLevel > 0 {
     let hasEntropyProtocol: Bool = false;
     let np: Int32 = 0;
@@ -228,7 +240,7 @@ public final func InjectBetterNetrunningPrograms(programs: script_ref<array<Mini
       && markingSystem.IsAttackMode()
       && !IsDefined(this.m_entity as ScriptedPuppet)
       && markingSystem.HasMarkedNPCs()
-      && markingSystem.AnyMarkedNPCStamped()
+      && (markingSystem.AnyMarkedNPCStamped() || AnyMarkedEntityStreetHacked(gameInstance, markingSystem.GetMarkedNPCs()))
       && cpLevel > 0 {
     let hasCascade: Bool = false;
     let cp: Int32 = 0;

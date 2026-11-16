@@ -5,6 +5,14 @@ import BetterNetrunning.Core.*
 import BetterNetrunning.Logging.*
 import BetterNetrunning.UI.*
 
+public abstract class BNScoutRowProvider {
+
+  public func GetRows(gi: GameInstance) -> array<String> {
+    let rows: array<String>;
+    return rows;
+  }
+}
+
 public abstract class ICEDiagnosticUtils {
 
   public static func GetTierLabel(hitsRequired: Int32) -> String {
@@ -149,8 +157,11 @@ public class ICEScoutLog {
     let txtX:    Float = sideW + 20.0 * scale;
     let lineH:   Float = 20.0 * scale;
     let minH:    Float = 110.0 * scale;
+
+    let maxH:    Float = 320.0 * scale;
     let newH:    Float = 38.0 * scale + Cast<Float>(count) * lineH + 48.0 * scale;
     if newH < minH { newH = minH; }
+    if newH > maxH { newH = maxH; }
 
     this.m_canvas.SetSize(new Vector2(w, newH));
     this.m_bg.SetSize(new Vector2(w, newH));
@@ -158,6 +169,12 @@ public class ICEScoutLog {
     this.m_sidebar.SetSize(new Vector2(sideW, newH - 20.0 * scale));
     this.m_footerFluff.SetMargin(new inkMargin(txtX, newH - 38.0 * scale, 0.0, 0.0));
     this.m_footer.SetMargin(new inkMargin(txtX, newH - 24.0 * scale, 12.0 * scale, 0.0));
+  }
+
+  private func GetExternalRowCount(gi: GameInstance) -> Int32 {
+    let logSys: ref<ICEScoutLogSystem> = ICEScoutLogSystem.GetInstance(gi);
+    if !IsDefined(logSys) { return 0; }
+    return ArraySize(logSys.GetExternalRows(gi));
   }
 
   public func Refresh(gi: GameInstance) -> Void {
@@ -168,7 +185,7 @@ public class ICEScoutLog {
     if !IsDefined(mss) { return; }
 
     this.m_content.SetText(this.BuildContentText(mss, gi));
-    this.ResizeForEntries(mss.GetTotalCount());
+    this.ResizeForEntries(mss.GetTotalCount() + this.GetExternalRowCount(gi));
   }
 
   public func IsVisible() -> Bool { return this.m_isVisible; }
@@ -180,7 +197,7 @@ public class ICEScoutLog {
       .Get(BNConstants.CLASS_MARKING_STATE_SYSTEM()) as MarkingStateSystem;
     if IsDefined(mss) {
       this.m_content.SetText(this.BuildContentText(mss, gi));
-      this.ResizeForEntries(mss.GetTotalCount());
+      this.ResizeForEntries(mss.GetTotalCount() + this.GetExternalRowCount(gi));
     }
 
     if !this.m_isVisible {
@@ -200,7 +217,7 @@ public class ICEScoutLog {
       .Get(BNConstants.CLASS_MARKING_STATE_SYSTEM()) as MarkingStateSystem;
     if IsDefined(mss) {
       this.m_content.SetText(this.BuildContentText(mss, gi));
-      this.ResizeForEntries(mss.GetTotalCount());
+      this.ResizeForEntries(mss.GetTotalCount() + this.GetExternalRowCount(gi));
     }
 
     this.m_canvas.SetOpacity(0.0);
@@ -267,6 +284,18 @@ public class ICEScoutLog {
   private func BuildContentText(mss: ref<MarkingStateSystem>, gi: GameInstance) -> String {
     let out: String = "";
     let i: Int32;
+
+    let logSys: ref<ICEScoutLogSystem> = GameInstance.GetScriptableSystemsContainer(gi)
+      .Get(n"BetterNetrunning.Marking.ICEScoutLogSystem") as ICEScoutLogSystem;
+    if IsDefined(logSys) {
+      let externalRows: array<String> = logSys.GetExternalRows(gi);
+      i = 0;
+      while i < ArraySize(externalRows) {
+        out += externalRows[i];
+        i += 1;
+      }
+    }
+
     let cameras: array<MarkEntry> = mss.GetMarkedCameraEntries();
     let defense: array<MarkEntry> = mss.GetMarkedDefenseEntries();
     let root: array<MarkEntry>    = mss.GetMarkedRootEntries();
@@ -394,7 +423,46 @@ public class ICEScoutLog {
 }
 
 public class ICEScoutLogSystem extends ScriptableSystem {
-  private let m_log: ref<ICEScoutLog>;
+  private let m_log:           ref<ICEScoutLog>;
+  private let m_rowProviders:  array<ref<BNScoutRowProvider>>;
+
+  private let m_testPanelActive: Bool = true;
+
+  public static func GetInstance(gi: GameInstance) -> ref<ICEScoutLogSystem> {
+    return GameInstance.GetScriptableSystemsContainer(gi)
+      .Get(n"BetterNetrunning.Marking.ICEScoutLogSystem") as ICEScoutLogSystem;
+  }
+
+  public func IsScoutActive() -> Bool { return !this.m_testPanelActive; }
+  public func SetTestPanelActive(active: Bool) -> Void { this.m_testPanelActive = active; }
+
+  public func RegisterRowProvider(provider: ref<BNScoutRowProvider>) -> Void {
+    let className: CName = provider.GetClassName();
+    let i: Int32 = 0;
+    while i < ArraySize(this.m_rowProviders) {
+      if Equals(this.m_rowProviders[i].GetClassName(), className) {
+        this.m_rowProviders[i] = provider;
+        return;
+      };
+      i += 1;
+    };
+    ArrayPush(this.m_rowProviders, provider);
+  }
+
+  public func GetExternalRows(gi: GameInstance) -> array<String> {
+    let out: array<String>;
+    let i: Int32 = 0;
+    while i < ArraySize(this.m_rowProviders) {
+      let rows: array<String> = this.m_rowProviders[i].GetRows(gi);
+      let j: Int32 = 0;
+      while j < ArraySize(rows) {
+        ArrayPush(out, rows[j]);
+        j += 1;
+      }
+      i += 1;
+    }
+    return out;
+  }
 
   public func RegisterLog(log: ref<ICEScoutLog>) -> Void {
     this.m_log = log;
@@ -416,11 +484,20 @@ public class ICEScoutLogSystem extends ScriptableSystem {
       return;
     }
 
+    this.ClaimExclusiveSlot(gi);
+
     let bootSys: ref<BNBootSystem> = GameInstance.GetScriptableSystemsContainer(gi)
         .Get(n"BetterNetrunning.UI.BNBootSystem") as BNBootSystem;
     if IsDefined(bootSys) { bootSys.Show(); }
 
     this.m_log.Show(gi);
+  }
+
+  public func ClaimExclusiveSlot(gi: GameInstance) -> Void {
+    this.m_testPanelActive = false;
+    let testSys: ref<BNTestPanelSystem> = GameInstance.GetScriptableSystemsContainer(gi)
+        .Get(n"BetterNetrunning.UI.BNTestPanelSystem") as BNTestPanelSystem;
+    if IsDefined(testSys) && testSys.IsVisible() { testSys.Hide(); }
   }
 
   public func IsVisible() -> Bool {
@@ -430,6 +507,12 @@ public class ICEScoutLogSystem extends ScriptableSystem {
   public func Show() -> Void {
     if IsDefined(this.m_log) {
       this.m_log.Show(this.GetGameInstance());
+    }
+  }
+
+  public func ShowInstant(gi: GameInstance) -> Void {
+    if IsDefined(this.m_log) {
+      this.m_log.ShowIfNew(gi);
     }
   }
 
@@ -469,8 +552,9 @@ protected cb func OnGameAttached() -> Bool {
   canvas.SetName(n"ICEScoutCanvas");
   canvas.SetAnchor(inkEAnchor.TopLeft);
   canvas.SetAnchorPoint(new Vector2(0.0, 0.0));
-  canvas.SetMargin(new inkMargin(20.0 * scale, 630.0 * scale, 0.0, 0.0));
-  canvas.SetSize(new Vector2(680.0 * scale, 900.0 * scale));
+
+  canvas.SetMargin(new inkMargin(20.0 * scale, 320.0 * scale, 0.0, 0.0));
+  canvas.SetSize(new Vector2(680.0 * scale, 320.0 * scale));
   canvas.Reparent(hudRoot);
 
   sys.RegisterLog(ICEScoutLog.Create(canvas, gi));

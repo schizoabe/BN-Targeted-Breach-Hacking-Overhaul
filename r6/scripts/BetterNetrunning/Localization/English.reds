@@ -44,6 +44,8 @@ public class English extends ModLocalizationPackage {
     this.Text("Better-Netrunning-EntropyProtocol-Description", "Degrades all resistance systems on marked personnel.");
     this.Text("Better-Netrunning-ExitProtocol-Name", "Exit Protocol");
     this.Text("Better-Netrunning-ExitProtocol-Description", "Initiates a clean disconnect from the device.");
+    this.Text("Better-Netrunning-GainAccess-Name", "Gain Access");
+    this.Text("Better-Netrunning-GainAccess-Description", "Completes the breach and grants access.");
     this.Text("Better-Netrunning-OffloadProtocol-Name", "Offload Protocol");
     this.Text("Better-Netrunning-OffloadProtocol-Description", "Recovers RAM on upload.");
     this.Text("Better-Netrunning-CascadeProtocol-Name", "Cascade Protocol");
@@ -120,6 +122,7 @@ public class English extends ModLocalizationPackage {
     this.Text("Better-Netrunning-RCF-Section-Logging", "Logging");
     this.Text("Better-Netrunning-RCF-Section-PerksDev", "Perks (Dev)");
     this.Text("Better-Netrunning-RCF-Section-HeatDev", "Network Heat (Dev)");
+    this.Text("Better-Netrunning-RCF-Section-StreetHackDev", "Street Hack (Dev)");
 
     this.Text("Better-Netrunning-RCF-ChoiceSlot1", "Choice 1");
     this.Text("Better-Netrunning-RCF-ChoiceSlot2", "Choice 2");
@@ -141,6 +144,8 @@ public class English extends ModLocalizationPackage {
     this.Text("Better-Netrunning-RCF-CycleCascadeQH-Tip", "Cycles which installed quickhack the Cascade Protocol daemon broadcasts.");
     this.Text("Better-Netrunning-RCF-DumpRAMForICE-Label", "Dump RAM -> ICE");
     this.Text("Better-Netrunning-RCF-DumpRAMForICE-Tip", "Converts all current RAM into ICE hits (Defend mode only). Sacrifice offense for defense mid-fight.");
+    this.Text("Better-Netrunning-RCF-SwapHUDPanel-Label", "Swap HUD Panel");
+    this.Text("Better-Netrunning-RCF-SwapHUDPanel-Tip", "Swaps which panel is showing — the Diagnostic Feed (pinged target ICE status) or the Daemon Feed (cyberdeck/heat/daemon status). Only one is visible at a time.");
 
     this.Text("Better-Netrunning-RCF-EnableClassicMode-Label", "Enable Classic Mode");
     this.Text("Better-Netrunning-RCF-EnableClassicMode-Tip", "If enabled, the entire network can be breached by uploading any daemon. Disables the subnet system and its breach daemons.");
@@ -185,6 +190,11 @@ public class English extends ModLocalizationPackage {
     this.Text("Better-Netrunning-RCF-DevHeat-Zero", "Zero (0%)");
     this.Text("Better-Netrunning-RCF-DevHeat-GroupLabel", "Dev: Session Heat");
     this.Text("Better-Netrunning-RCF-DevHeat-Tip", "Forces session Heat to 100% or 0% instantly, bypassing Hide Presence/mode suppression. For testing Counter-Breach without waiting for Heat to climb naturally.");
+    this.Text("Better-Netrunning-RCF-StreetHackDebugEnabled-Label", "Enable Street Hack (Bradbury St.)");
+    this.Text("Better-Netrunning-RCF-StreetHackDebugEnabled-Tip", "MVP test for the street-hack idea. While on, everything within 40m of V gets unlocked for quickhacks as long as V is standing on Bradbury Street (requires the StreetLocationSystem mod). For testing only — no real street picker yet.");
+    this.Text("Better-Netrunning-RCF-StreetHackFallbackRadiusMeters-Label", "Street Hack Fallback Radius (m)");
+    this.Text("Better-Netrunning-RCF-StreetHackFallbackRadiusMeters-Tip", "When a device/NPC's exact position doesn't resolve to a named street (sidewalks, yards, most building interiors), Street Hack checks for the hacked street within this radius instead. Raise it if indoor targets inside tall buildings aren't unlocking; lower it if a hacked street is incorrectly unlocking a nearby but different street.");
+    this.Text("Better-Netrunning-StreetHack-NetworkNamePrefix", "NETWATCH SECURITY — ");
 
     this.Text("Better-Netrunning-Alert-CounterBreachDefeated", "COUNTER-BREACH DEFEATED!");
     this.Text("Better-Netrunning-Alert-ICERetaliating", "ICE IS RETALIATING, BREACH INCOMING!");

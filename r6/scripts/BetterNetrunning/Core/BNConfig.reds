@@ -15,6 +15,7 @@ public class BNConfig extends ScriptableSystem {
   public let toggleHUDPanelsKey: EInputKey = EInputKey.IK_None;
   public let cycleCascadeQHKey:  EInputKey = EInputKey.IK_None;
   public let dumpRAMForICEKey:   EInputKey = EInputKey.IK_None;
+  public let swapHUDPanelKey:    EInputKey = EInputKey.IK_None;
 
   public let quickhackUnlockDurationHours: Int32 = 6;
   public let breachPenaltyDurationMinutes: Int32 = 10;
@@ -28,6 +29,10 @@ public class BNConfig extends ScriptableSystem {
   public let npcBreachFailurePenaltyEnabled: Bool = true;
   public let enableDebugLog:               Bool = false;
   public let debugLogLevel:                Int32 = 2;
+
+  public let streetHackDebugEnabled:       Bool = false;
+
+  public let streetHackFallbackRadiusMeters: Int32 = 50;
 
   public let hackThePlanetEnabled:               Bool = true;
 
@@ -74,6 +79,7 @@ public class BNConfig extends ScriptableSystem {
     inputSys.SetToggleHUDPanelsKey(this.toggleHUDPanelsKey);
     inputSys.SetCycleCascadeQHKey(this.cycleCascadeQHKey);
     inputSys.SetDumpRAMForICEKey(this.dumpRAMForICEKey);
+    inputSys.SetSwapHUDPanelKey(this.swapHUDPanelKey);
   }
 
   public func RefreshMarkBeamsNow() -> Void {
@@ -124,6 +130,8 @@ public class BNConfigProvider extends DVRCF_Provider {
     b.Tip(GetLocalizedTextByKey(n"Better-Netrunning-RCF-CycleCascadeQH-Tip"));
     b.Keybind("BN_DumpRAMForICE", GetLocalizedTextByKey(n"Better-Netrunning-RCF-DumpRAMForICE-Label"));
     b.Tip(GetLocalizedTextByKey(n"Better-Netrunning-RCF-DumpRAMForICE-Tip"));
+    b.Keybind("BN_SwapHUDPanel", GetLocalizedTextByKey(n"Better-Netrunning-RCF-SwapHUDPanel-Label"));
+    b.Tip(GetLocalizedTextByKey(n"Better-Netrunning-RCF-SwapHUDPanel-Tip"));
 
     b.Tab(GetLocalizedTextByKey(n"Better-Netrunning-RCF-Tab-Breaching"));
     b.Section(GetLocalizedTextByKey(n"Better-Netrunning-RCF-Section-General"));
@@ -168,6 +176,12 @@ public class BNConfigProvider extends DVRCF_Provider {
     b.Dropdown("BN_DebugLogLevel", GetLocalizedTextByKey(n"Better-Netrunning-RCF-DebugLogLevel-Label"), logLevels);
     b.Tip(GetLocalizedTextByKey(n"Better-Netrunning-RCF-DebugLogLevel-Tip"));
 
+    b.Section(GetLocalizedTextByKey(n"Better-Netrunning-RCF-Section-StreetHackDev"));
+    b.Toggle("BN_StreetHackDebugEnabled", GetLocalizedTextByKey(n"Better-Netrunning-RCF-StreetHackDebugEnabled-Label"));
+    b.Tip(GetLocalizedTextByKey(n"Better-Netrunning-RCF-StreetHackDebugEnabled-Tip"));
+    b.Slider("BN_StreetHackFallbackRadiusMeters", GetLocalizedTextByKey(n"Better-Netrunning-RCF-StreetHackFallbackRadiusMeters-Label"), 10.0, 150.0, 5.0, true);
+    b.Tip(GetLocalizedTextByKey(n"Better-Netrunning-RCF-StreetHackFallbackRadiusMeters-Tip"));
+
     b.Section(GetLocalizedTextByKey(n"Better-Netrunning-RCF-Section-PerksDev"));
     b.ButtonPair("BN_DevPerksMax", GetLocalizedTextByKey(n"Better-Netrunning-RCF-DevPerks-Max"), "BN_DevPerksZero", GetLocalizedTextByKey(n"Better-Netrunning-RCF-DevPerks-Zero"), GetLocalizedTextByKey(n"Better-Netrunning-RCF-DevPerks-GroupLabel"), "");
     b.Tip(GetLocalizedTextByKey(n"Better-Netrunning-RCF-DevPerks-Tip"));
@@ -192,6 +206,7 @@ public class BNConfigProvider extends DVRCF_Provider {
     if Equals(key, "BN_EnableDebugLog")                { return c.enableDebugLog; }
     if Equals(key, "BN_HackThePlanetEnabled")          { return c.hackThePlanetEnabled; }
     if Equals(key, "BN_HackThePlanetReinitializeAccessPoints") { return c.hackThePlanetReinitializeAccessPoints; }
+    if Equals(key, "BN_StreetHackDebugEnabled")        { return c.streetHackDebugEnabled; }
     return false;
   }
 
@@ -208,6 +223,7 @@ public class BNConfigProvider extends DVRCF_Provider {
     else if Equals(key, "BN_EnableDebugLog")                { c.enableDebugLog = value; }
     else if Equals(key, "BN_HackThePlanetEnabled")          { c.hackThePlanetEnabled = value; }
     else if Equals(key, "BN_HackThePlanetReinitializeAccessPoints") { c.hackThePlanetReinitializeAccessPoints = value; }
+    else if Equals(key, "BN_StreetHackDebugEnabled")        { c.streetHackDebugEnabled = value; }
   }
 
   public func GetInt(key: String) -> Int32 {
@@ -219,10 +235,12 @@ public class BNConfigProvider extends DVRCF_Provider {
     if Equals(key, "BN_ToggleHUDPanels")   { return EnumInt(c.toggleHUDPanelsKey); }
     if Equals(key, "BN_CycleCascadeQH")    { return EnumInt(c.cycleCascadeQHKey); }
     if Equals(key, "BN_DumpRAMForICE")     { return EnumInt(c.dumpRAMForICEKey); }
+    if Equals(key, "BN_SwapHUDPanel")      { return EnumInt(c.swapHUDPanelKey); }
     if Equals(key, "BN_QuickhackUnlockDurationHours") { return c.quickhackUnlockDurationHours; }
     if Equals(key, "BN_BreachPenaltyDurationMinutes") { return c.breachPenaltyDurationMinutes; }
     if Equals(key, "BN_DebugLogLevel")     { return c.debugLogLevel; }
     if Equals(key, "BN_UnconsciousBreachChoiceSlot") { return c.unconsciousBreachChoiceSlot - 1; }
+    if Equals(key, "BN_StreetHackFallbackRadiusMeters") { return c.streetHackFallbackRadiusMeters; }
     return 0;
   }
 
@@ -233,12 +251,14 @@ public class BNConfigProvider extends DVRCF_Provider {
     if Equals(key, "BN_BreachPenaltyDurationMinutes") { c.breachPenaltyDurationMinutes = value; return; }
     if Equals(key, "BN_DebugLogLevel")                { c.debugLogLevel = value; return; }
     if Equals(key, "BN_UnconsciousBreachChoiceSlot")  { c.unconsciousBreachChoiceSlot = value + 1; return; }
+    if Equals(key, "BN_StreetHackFallbackRadiusMeters") { c.streetHackFallbackRadiusMeters = value; return; }
     if Equals(key, "BN_ClearMarks")        { c.clearMarksKey      = IntEnum<EInputKey>(value); }
     else if Equals(key, "BN_ForceJackOut")      { c.forceJackOutKey    = IntEnum<EInputKey>(value); }
     else if Equals(key, "BN_CycleBreachMode")   { c.cycleBreachModeKey = IntEnum<EInputKey>(value); }
     else if Equals(key, "BN_ToggleHUDPanels")   { c.toggleHUDPanelsKey = IntEnum<EInputKey>(value); }
     else if Equals(key, "BN_CycleCascadeQH")    { c.cycleCascadeQHKey  = IntEnum<EInputKey>(value); }
     else if Equals(key, "BN_DumpRAMForICE")     { c.dumpRAMForICEKey   = IntEnum<EInputKey>(value); }
+    else if Equals(key, "BN_SwapHUDPanel")      { c.swapHUDPanelKey    = IntEnum<EInputKey>(value); }
     else { return; }
     c.PushToInputSystem();
   }

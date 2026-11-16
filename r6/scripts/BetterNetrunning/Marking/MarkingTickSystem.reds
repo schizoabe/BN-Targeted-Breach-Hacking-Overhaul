@@ -194,12 +194,11 @@ public class MarkingTickSystem extends ScriptableSystem {
     let container: ref<ScriptableSystemsContainer> = GameInstance.GetScriptableSystemsContainer(gi);
 
     let logSys: ref<ICEScoutLogSystem> = container.Get(n"BetterNetrunning.Marking.ICEScoutLogSystem") as ICEScoutLogSystem;
-    if IsDefined(logSys) {
-      this.m_hudPanelsVisible = logSys.IsVisible();
-    }
+    let testSys: ref<BNTestPanelSystem> = container.Get(n"BetterNetrunning.UI.BNTestPanelSystem") as BNTestPanelSystem;
+
+    this.m_hudPanelsVisible = (IsDefined(logSys) && logSys.IsVisible()) || (IsDefined(testSys) && testSys.IsVisible());
 
     if this.m_hudPanelsVisible {
-      let testSys: ref<BNTestPanelSystem> = container.Get(n"BetterNetrunning.UI.BNTestPanelSystem") as BNTestPanelSystem;
       if IsDefined(testSys) { testSys.Refresh(this.m_counterBreachPending); }
       if IsDefined(logSys)  { logSys.Refresh(); }
     }
