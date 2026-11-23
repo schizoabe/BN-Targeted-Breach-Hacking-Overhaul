@@ -6,8 +6,11 @@ import BetterNetrunning.Core.*
 public abstract class TimeUtils {
 
     public static func GetCurrentTimestamp(gameInstance: GameInstance) -> Float {
-        let timeSystem: ref<TimeSystem> = GameInstance.GetTimeSystem(gameInstance);
-        return timeSystem.GetGameTimeStamp();
+        let gt: GameTime = GameInstance.GetTimeSystem(gameInstance).GetGameTime();
+        return Cast<Float>(GameTime.Days(gt)) * 86400.0
+            + Cast<Float>(GameTime.Hours(gt)) * 3600.0
+            + Cast<Float>(GameTime.Minutes(gt)) * 60.0
+            + Cast<Float>(GameTime.Seconds(gt));
     }
 
     public static func SetDeviceUnlockTimestamp(

@@ -267,23 +267,23 @@ public abstract class DebugUtils {
     let context: String = NotEquals(logContext, "") ? logContext : "[Filter]";
     let removedCount: Int32 = initialCount - finalCount;
 
-    BNInfo(context, "===== FILTERING SUMMARY =====");
-    BNInfo(context, "Initial programs: " + ToString(initialCount));
-    BNInfo(context, "Final programs: " + ToString(finalCount));
-    BNInfo(context, "Removed programs: " + ToString(removedCount));
+    BNTrace(context, "===== FILTERING SUMMARY =====");
+    BNTrace(context, "Initial programs: " + ToString(initialCount));
+    BNTrace(context, "Final programs: " + ToString(finalCount));
+    BNTrace(context, "Removed programs: " + ToString(removedCount));
 
     if removedCount > 0 {
-      BNDebug(context, "--- Removed Program List ---");
+      BNTrace(context, "--- Removed Program List ---");
       let i: Int32 = 0;
       while i < ArraySize(removedPrograms) {
         let programName: String = DaemonFilterUtils.GetDaemonDisplayName(removedPrograms[i]);
-        BNDebug(context, ToString(i + 1) + ". " + programName +
+        BNTrace(context, ToString(i + 1) + ". " + programName +
               " (" + TDBID.ToStringDEBUG(removedPrograms[i]) + ")");
         i += 1;
       }
     }
 
-    BNInfo(context, "=============================");
+    BNTrace(context, "=============================");
   }
 
   public static func LogRemoteBreachRAMCheck(

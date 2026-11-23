@@ -30,8 +30,16 @@ public class English extends ModLocalizationPackage {
 
     this.Text("Better-Netrunning-HidePresence-Name", "Ghost Protocol");
     this.Text("Better-Netrunning-HidePresence-Description", "Masks all network activity.");
+    this.Text("Better-Netrunning-Degradation-UsesBeforePatchPrefix", "Uses before Patch: ");
+    this.Text("Better-Netrunning-Degradation-ConditionPrefix", "Netwatch Patch Progress: ");
+
+    this.Text("WeaponConditioning-CustomItem-Cyberdeck-Description-Stage0-0", "Exploit still functional.");
+    this.Text("WeaponConditioning-CustomItem-Cyberdeck-Description-Stage1-2", "Exploit still functional, but Netwatch is sniffing around.");
+    this.Text("WeaponConditioning-CustomItem-Cyberdeck-Description-Stage3-3", "Netwatch is actively trying to patch this exploit.");
+    this.Text("WeaponConditioning-CustomItem-Cyberdeck-Description-Stage4-4", "Netwatch is closing in — patch imminent.");
+    this.Text("WeaponConditioning-CustomItem-Cyberdeck-Description-Stage5-6", "Netwatch has patched this exploit.");
     this.Text("Better-Netrunning-DisarmICE-Name", "Null Protocol");
-    this.Text("Better-Netrunning-DisarmICE-Description", "Disables ICE across the network.");
+    this.Text("Better-Netrunning-DisarmICE-Description", "Disables ICE across the network. Everything within 40m of the access point reads as already breached.");
     this.Text("Better-Netrunning-SignalNoise-Name", "Raven Protocol");
     this.Text("Better-Netrunning-SignalNoise-Description", "Halves Heat generation of any quickhack interaction.");
 
@@ -171,6 +179,10 @@ public class English extends ModLocalizationPackage {
     this.Text("Better-Netrunning-RCF-NPCBreachFailurePenaltyEnabled-Tip", "Locks Breach on the failed unconscious NPC for a duration (other NPCs remain breachable).");
     this.Text("Better-Netrunning-RCF-BreachPenaltyDurationMinutes-Label", "Breach Penalty Duration (Minutes)");
     this.Text("Better-Netrunning-RCF-BreachPenaltyDurationMinutes-Tip", "How long a target stays locked out after a failed breach attempt before it can be re-attempted.");
+    this.Text("Better-Netrunning-RCF-DaemonUploadCap-Label", "Daemon Upload Cap (Per Device)");
+    this.Text("Better-Netrunning-RCF-DaemonUploadCap-Tip", "How many subnet-unlock/offensive/stealth daemons a single device can take before it locks (same lock/duration as a failed breach) and its ICE rebuilds, requiring a fresh breach. Fracture/Purge/Sunder/Exit don't count. 0 = disabled (no cap).");
+    this.Text("Better-Netrunning-DaemonUploadCap-Notify", "Subnet overloaded — ICE rebuilding. Device locked for ");
+    this.Text("Better-Netrunning-DaemonUploadCap-Notify-Suffix", " min.");
 
     this.Text("Better-Netrunning-RCF-EnableDebugLog-Label", "Enable Debug Logging");
     this.Text("Better-Netrunning-RCF-EnableDebugLog-Tip", "Enables debug log output.");

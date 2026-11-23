@@ -73,3 +73,141 @@ CustomHackingSystemMinigame.BNIceLoop_Street_District_Finish:
     - MinigameProgram.BNIceLoop_Purge
     - MinigameProgram.BNIceLoop_Exit
   forbiddenProgramsList: []
+
+CustomHackingSystemMinigame.BNIceLoop_Street_Street_Break_FP:
+  $base: minigame_v2.DefaultMinigame
+  gridSize: 5
+  bufferSize: 8
+  timeLimit: 40.0
+  extraDifficulty: 5
+  overrideProgramsList:
+    - MinigameProgram.BNIceLoop_Fracture
+    - MinigameProgram.BNIceLoop_Purge
+    - MinigameProgram.BNIceLoop_Exit
+  forbiddenProgramsList: []
+
+CustomHackingSystemMinigame.BNIceLoop_Street_Street_Break_FS:
+  $base: minigame_v2.DefaultMinigame
+  gridSize: 5
+  bufferSize: 8
+  timeLimit: 40.0
+  extraDifficulty: 5
+  overrideProgramsList:
+    - MinigameProgram.BNIceLoop_Fracture
+    - MinigameProgram.BNIceLoop_Sunder
+    - MinigameProgram.BNIceLoop_Exit
+  forbiddenProgramsList: []
+
+CustomHackingSystemMinigame.BNIceLoop_Street_Street_Break_F:
+  $base: minigame_v2.DefaultMinigame
+  gridSize: 5
+  bufferSize: 8
+  timeLimit: 40.0
+  extraDifficulty: 5
+  overrideProgramsList:
+    - MinigameProgram.BNIceLoop_Fracture
+    - MinigameProgram.BNIceLoop_Exit
+  forbiddenProgramsList: []
+
+CustomHackingSystemMinigame.BNIceLoop_Street_Street_Finish_NoPurge:
+  $base: minigame_v2.DefaultMinigame
+  gridSize: 5
+  bufferSize: 8
+  timeLimit: 40.0
+  extraDifficulty: 5
+  overrideProgramsList:
+    - MinigameProgram.BNIceLoop_GainAccess
+    - MinigameProgram.BNIceLoop_Exit
+  forbiddenProgramsList: []
+
+CustomHackingSystemMinigame.BNIceLoop_Street_SubDistrict_Break_FP:
+  $base: minigame_v2.DefaultMinigame
+  gridSize: 5
+  bufferSize: 7
+  timeLimit: 33.0
+  extraDifficulty: 10
+  overrideProgramsList:
+    - MinigameProgram.BNIceLoop_Fracture
+    - MinigameProgram.BNIceLoop_Purge
+    - MinigameProgram.BNIceLoop_Exit
+  forbiddenProgramsList: []
+
+CustomHackingSystemMinigame.BNIceLoop_Street_SubDistrict_Break_FS:
+  $base: minigame_v2.DefaultMinigame
+  gridSize: 5
+  bufferSize: 7
+  timeLimit: 33.0
+  extraDifficulty: 10
+  overrideProgramsList:
+    - MinigameProgram.BNIceLoop_Fracture
+    - MinigameProgram.BNIceLoop_Sunder
+    - MinigameProgram.BNIceLoop_Exit
+  forbiddenProgramsList: []
+
+CustomHackingSystemMinigame.BNIceLoop_Street_SubDistrict_Break_F:
+  $base: minigame_v2.DefaultMinigame
+  gridSize: 5
+  bufferSize: 7
+  timeLimit: 33.0
+  extraDifficulty: 10
+  overrideProgramsList:
+    - MinigameProgram.BNIceLoop_Fracture
+    - MinigameProgram.BNIceLoop_Exit
+  forbiddenProgramsList: []
+
+CustomHackingSystemMinigame.BNIceLoop_Street_SubDistrict_Finish_NoPurge:
+  $base: minigame_v2.DefaultMinigame
+  gridSize: 5
+  bufferSize: 7
+  timeLimit: 33.0
+  extraDifficulty: 10
+  overrideProgramsList:
+    - MinigameProgram.BNIceLoop_GainAccess
+    - MinigameProgram.BNIceLoop_Exit
+  forbiddenProgramsList: []
+
+CustomHackingSystemMinigame.BNIceLoop_Street_District_Break_FP:
+  $base: minigame_v2.DefaultMinigame
+  gridSize: 6
+  bufferSize: 6
+  timeLimit: 27.0
+  extraDifficulty: 15
+  overrideProgramsList:
+    - MinigameProgram.BNIceLoop_Fracture
+    - MinigameProgram.BNIceLoop_Purge
+    - MinigameProgram.BNIceLoop_Exit
+  forbiddenProgramsList: []
+
+CustomHackingSystemMinigame.BNIceLoop_Street_District_Break_FS:
+  $base: minigame_v2.DefaultMinigame
+  gridSize: 6
+  bufferSize: 6
+  timeLimit: 27.0
+  extraDifficulty: 15
+  overrideProgramsList:
+    - MinigameProgram.BNIceLoop_Fracture
+    - MinigameProgram.BNIceLoop_Sunder
+    - MinigameProgram.BNIceLoop_Exit
+  forbiddenProgramsList: []
+
+CustomHackingSystemMinigame.BNIceLoop_Street_District_Break_F:
+  $base: minigame_v2.DefaultMinigame
+  gridSize: 6
+  bufferSize: 6
+  timeLimit: 27.0
+  extraDifficulty: 15
+  overrideProgramsList:
+    - MinigameProgram.BNIceLoop_Fracture
+    - MinigameProgram.BNIceLoop_Exit
+  forbiddenProgramsList: []
+
+CustomHackingSystemMinigame.BNIceLoop_Street_District_Finish_NoPurge:
+  $base: minigame_v2.DefaultMinigame
+  gridSize: 6
+  bufferSize: 6
+  timeLimit: 27.0
+  extraDifficulty: 15
+  overrideProgramsList:
+    - MinigameProgram.BNIceLoop_GainAccess
+    - MinigameProgram.BNIceLoop_Exit
+  forbiddenProgramsList: []

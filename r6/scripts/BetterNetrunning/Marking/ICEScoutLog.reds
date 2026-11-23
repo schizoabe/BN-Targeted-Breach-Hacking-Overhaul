@@ -333,9 +333,15 @@ public class ICEScoutLog {
     if IsDefined(device) {
       let ps: ref<ScriptableDeviceComponentPS> = device.GetDevicePS();
       if IsDefined(ps) {
-        hitsApplied  = ps.m_bnIceHitsApplied;
-        if hitsRequired == 0 { hitsRequired = ps.m_bnIceHitsRequired; }
-        if ps.m_bnIceDefeated {
+
+        let icePS: ref<SharedGameplayPS> = ps;
+        let apControllers: array<ref<AccessPointControllerPS>> = icePS.GetAccessPoints();
+        if ArraySize(apControllers) > 0 && IsDefined(apControllers[0]) {
+          icePS = apControllers[0];
+        }
+        hitsApplied  = icePS.m_bnIceHitsApplied;
+        if hitsRequired == 0 { hitsRequired = icePS.m_bnIceHitsRequired; }
+        if icePS.m_bnIceDefeated {
           return entry.displayName + ": "
               + ICEDiagnosticUtils.GetTierLabel(hitsRequired) + ", " + GetLocalizedTextByKey(n"Better-Netrunning-UI-ICEScoutLog-StatusCompromised") + "\n";
         }

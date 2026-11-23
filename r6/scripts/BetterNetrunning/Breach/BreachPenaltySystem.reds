@@ -82,6 +82,8 @@ public func FinalizeNetrunnerDive(state: HackingMinigameState) -> Void {
   let heat: Float = IsDefined(markingSystem) ? markingSystem.GetSessionHeat() : 1.0;
   if heat >= 1.0 {
     BNInfo("BreachLoop", "Heat maxed — jacking out");
+    let sharedPSHeat: ref<SharedGameplayPS> = this;
+    NetworkStateUtils.TriggerDeviceLockAndICERebuild(sharedPSHeat, gi, "heat maxed");
     wrappedMethod(state);
     return;
   }
@@ -89,6 +91,12 @@ public func FinalizeNetrunnerDive(state: HackingMinigameState) -> Void {
   BNInfo("BreachLoop", "Board complete — looping (heat=" + ToString(heat) + ")");
 
   NetworkStateUtils.OnDaemonsCompleted(completedPrograms, this, gi);
+
+  if BreachLockUtils.IsJackInLockedByAPBreachFailure(this) {
+    BNInfo("BreachLoop", "Daemon-upload cap reached — jacking out");
+    wrappedMethod(state);
+    return;
+  }
 
   let unlockFlags: BreachUnlockFlags = DaemonFilterUtils.ExtractUnlockFlags(completedPrograms);
   if IsDefined(markingSystem) && markingSystem.HasAnyMarked() {
@@ -160,6 +168,13 @@ public final func BNHandleSJKIBoardComplete(gi: GameInstance, completedPrograms:
   let heat: Float = IsDefined(markingSystem) ? markingSystem.GetSessionHeat() : 1.0;
   if heat >= 1.0 {
     BNInfo("BreachLoop", "SJKI: Heat maxed — jacking out");
+    let sharedPSHeat: ref<SharedGameplayPS> = this;
+    NetworkStateUtils.TriggerDeviceLockAndICERebuild(sharedPSHeat, gi, "heat maxed");
+    return;
+  }
+
+  if BreachLockUtils.IsJackInLockedByAPBreachFailure(this) {
+    BNInfo("BreachLoop", "SJKI: Daemon-upload cap reached — jacking out");
     return;
   }
 
@@ -309,11 +324,7 @@ public static func ApplyFailurePenalty(
 
   if Equals(breachType, BreachType.AccessPoint) {
 
-    if RecordBreachFailureTimestamp(devicePS, gameInstance) {
-
-      DeviceInteractionUtils.DisableJackInInteractionForAccessPoint(devicePS);
-      BNDebug("BreachPenalty", "Disabled JackIn interaction for failed AP breach");
-    }
+    RecordBreachFailureTimestamp(devicePS, gameInstance);
   }
 
   TriggerTraceAttempt(player, gameInstance);
@@ -421,23 +432,3 @@ private static func TriggerTraceAttempt(
   BNDebug("BreachPenalty", "No netrunner found - trace penalty skipped");
 }
 
-@wrapMethod(ScriptableDeviceComponentPS)
-public func SetHasPersonalLinkSlot(isPersonalLinkSlotPresent: Bool) -> Void {
-
-  if !isPersonalLinkSlotPresent {
-    wrappedMethod(isPersonalLinkSlotPresent);
-    return;
-  }
-
-  let isLocked: Bool = BreachLockUtils.IsJackInLockedByAPBreachFailure(this);
-  BNDebug("BreachPenalty", "SetHasPersonalLinkSlot(true) called - Lock status: " + ToString(isLocked));
-
-  if isLocked {
-
-    wrappedMethod(false);
-    BNInfo("BreachPenalty", "Prevented JackIn restoration on load (device locked by AP breach failure)");
-    return;
-  }
-
-  wrappedMethod(isPersonalLinkSlotPresent);
-}

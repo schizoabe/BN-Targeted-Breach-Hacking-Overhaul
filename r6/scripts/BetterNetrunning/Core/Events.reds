@@ -6,6 +6,9 @@ import BetterNetrunningConfig.*
 @addField(ScriptedPuppetPS)
 public persistent let m_betterNetrunningWasDirectlyBreached: Bool;
 
+@addField(ScriptedPuppetPS)
+public persistent let m_betterNetrunningUnconsciousBreachUseCount: Int32;
+
 @addField(SharedGameplayPS)
 public persistent let m_betterNetrunningUnlockTimestampBasic: Float;
 
@@ -20,6 +23,9 @@ public persistent let m_betterNetrunningUnlockTimestampNPCs: Float;
 
 @addField(SharedGameplayPS)
 public persistent let m_betterNetrunningAPBreachFailedTimestamp: Float;
+
+@addField(SharedGameplayPS)
+public persistent let m_betterNetrunningDaemonUploadCount: Int32;
 
 @addField(ScriptedPuppetPS)
 public persistent let m_betterNetrunningNPCBreachFailedTimestamp: Float;

@@ -35,9 +35,10 @@ public final func InjectBetterNetrunningPrograms(programs: script_ref<array<Mini
   let device: ref<SharedGameplayPS>;
   let devicePS: ref<ScriptableDeviceComponentPS>;
   let gameInstance: GameInstance;
+  let puppet: ref<ScriptedPuppet>;
 
   if IsDefined(this.m_entity as ScriptedPuppet) {
-    let puppet: ref<ScriptedPuppet> = this.m_entity as ScriptedPuppet;
+    puppet       = this.m_entity as ScriptedPuppet;
     device       = puppet.GetPS().GetDeviceLink();
     gameInstance = puppet.GetGame();
   } else {
@@ -64,6 +65,11 @@ public final func InjectBetterNetrunningPrograms(programs: script_ref<array<Mini
   exitProg.actionID    = BNConstants.PROGRAM_BN_EXIT_PROTOCOL();
   exitProg.programName = n"BN_ExitProtocol";
   ArrayInsert(Deref(programs), 0, exitProg);
+
+  if IsDefined(devicePS) && BreachLockUtils.IsJackInLockedByAPBreachFailure(devicePS) {
+    BNInfo("DaemonUploadCap", "Device locked — Exit Protocol only board");
+    return;
+  }
 
   let markingSystem: ref<MarkingStateSystem> =
     GameInstance.GetScriptableSystemsContainer(gameInstance).Get(

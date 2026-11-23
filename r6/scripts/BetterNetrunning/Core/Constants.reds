@@ -185,6 +185,10 @@ public static func CLASS_VICE_SYSTEM() -> CName {
     return t"MinigameAction.BNDisarmICE";
   }
 
+  public static func NULL_RADIUS() -> Float {
+    return 40.0;
+  }
+
   public static func PROGRAM_SIGNAL_NOISE() -> TweakDBID {
     return t"MinigameAction.BNSignalNoise";
   }
@@ -290,6 +294,18 @@ public static func CLASS_VICE_SYSTEM() -> CName {
     if pid == BNConstants.PROGRAM_CASCADE_PROTOCOL()    { return true; }
     if pid == BNConstants.PROGRAM_BN_DATAMINE()         { return true; }
     return false;
+  }
+
+  public static func IsDaemonUploadCapTracked(pid: TweakDBID) -> Bool {
+    if pid == BNConstants.PROGRAM_UNLOCK_QUICKHACKS()       { return true; }
+    if pid == BNConstants.PROGRAM_UNLOCK_NPC_QUICKHACKS()   { return true; }
+    if pid == BNConstants.PROGRAM_UNLOCK_CAMERA_QUICKHACKS() { return true; }
+    if pid == BNConstants.PROGRAM_UNLOCK_TURRET_QUICKHACKS() { return true; }
+    if pid == BNConstants.PROGRAM_BN_OFFLOAD_PROTOCOL()     { return true; }
+    if pid == BNConstants.PROGRAM_DISARM_ICE()              { return true; }
+    if pid == BNConstants.PROGRAM_HIDE_PRESENCE()           { return true; }
+    if pid == BNConstants.PROGRAM_SIGNAL_NOISE()            { return true; }
+    return BNConstants.IsOffensiveDaemon(pid);
   }
 
   public static func IsQuestLootProgram(pid: TweakDBID) -> Bool {

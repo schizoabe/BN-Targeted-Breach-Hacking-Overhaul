@@ -43,18 +43,21 @@ protected func OnIncapacitated() -> Void {
 
 @wrapMethod(ScriptedPuppetPS)
 public final const func GetValidChoices(const actions: script_ref<array<wref<ObjectAction_Record>>>, const context: script_ref<GetActionsContext>, objectActionsCallbackController: wref<gameObjectActionsCallbackController>, checkPlayerQuickHackList: Bool, choices: script_ref<array<InteractionChoice>>) -> Void {
-  if BetterNetrunningSettings.AllowBreachingUnconsciousNPCs()
-      && !this.m_betterNetrunningWasDirectlyBreached {
+  let player: ref<PlayerPuppet> = GetPlayer(this.GetGameInstance());
+  let neuralTapRank: Int32 = -1;
+  if IsDefined(player) {
+    let perkSys: ref<BNPerkSystem> = BNPerkSystem.GetInstance(player.GetGame());
+    if IsDefined(perkSys) { neuralTapRank = perkSys.GetPerkLevel(BNPerk.NeuralTap); }
+  }
+  let canAttempt: Bool = !this.m_betterNetrunningWasDirectlyBreached
+    || (neuralTapRank >= 2 && this.m_betterNetrunningUnconsciousBreachUseCount < 3);
+
+  if BetterNetrunningSettings.AllowBreachingUnconsciousNPCs() && canAttempt {
 
     let ownerPuppet: wref<ScriptedPuppet> = this.GetOwnerEntity() as ScriptedPuppet;
     if IsDefined(ownerPuppet) && ScriptedPuppet.IsDefeated(ownerPuppet) {
 
-      let player: ref<PlayerPuppet> = GetPlayer(this.GetGameInstance());
-      let neuralTapOwned: Bool = true;
-      if IsDefined(player) {
-        let perkSys: ref<BNPerkSystem> = BNPerkSystem.GetInstance(player.GetGame());
-        if IsDefined(perkSys) { neuralTapOwned = perkSys.GetPerkLevel(BNPerk.NeuralTap) > 0; }
-      }
+      let neuralTapOwned: Bool = neuralTapRank < 0 || neuralTapRank > 0;
       if neuralTapOwned {
         let cfg: ref<BNConfig> = BNConfig.GetInstance(this.GetGameInstance());
         if IsDefined(cfg) {

@@ -71,6 +71,10 @@ private final func CalculateDevicePermissions(deviceInfo: DeviceBreachInfo) -> D
   let permissions: DevicePermissions;
   let sharedPS: ref<SharedGameplayPS> = this;
 
+  if BreachLockUtils.IsJackInLockedByAPBreachFailure(this) {
+    return permissions;
+  }
+
   BreachStatusUtils.CheckAndResetExpiredICE(sharedPS);
 
   permissions.allowCameras = BreachStatusUtils.IsCamerasBreached(sharedPS);

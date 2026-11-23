@@ -8,6 +8,8 @@ import BetterNetrunning.Marking.*
 import BetterNetrunning.Perks.*
 import BetterNetrunning.CounterBreach.*
 import BetterNetrunning.Integration.*
+import BetterNetrunning.Degradation.*
+import WeaponConditioning.*
 
 @addMethod(ScriptableDeviceComponentPS)
 public final func BNDispatchOffensiveDaemons() -> Void {
@@ -222,6 +224,19 @@ private final func BNDispatchCascadeProtocol(
   let captionCN: CName = FromVariant<CName>(TweakDBInterface.GetFlat(uiID));
   let qhDisplayName: String = IsNameValid(captionCN) ? GetLocalizedTextByKey(captionCN) : resolvedActionName;
 
+  let cascadeFamily: CName = BNQuickhackDegradationUtils.GetFamily(selectedAction.GetID());
+  let cascadeItemID: ItemID = BNQuickhackDegradationUtils.FindInstalledItemForFamily(gi, playerPuppet, cascadeFamily);
+  let cascadeRank: Int32 = -1;
+  let conditionBudget: Float = 999999.0;
+  if ItemID.IsValid(cascadeItemID) {
+    cascadeRank = BNQuickhackDegradationUtils.GetRankForItem(ItemID.GetTDBID(cascadeItemID));
+    if cascadeRank >= 0 && BNQuickhackDegradationUtils.IsTracked(cascadeRank) {
+
+      let cascadeStatsSystem: ref<StatsSystem> = GameInstance.GetStatsSystem(gi);
+      conditionBudget = GetCondition(cascadeStatsSystem, Cast<StatsObjectID>(cascadeItemID));
+    }
+  }
+
   let npcs: array<MarkEntry> = markingSystem.GetMarkedNPCEntries();
   let nextDelay: Float = 0.0;
   let dispatched: Int32 = 0;
@@ -231,6 +246,12 @@ private final func BNDispatchCascadeProtocol(
     if IsDefined(puppet) && !puppet.IsDead() {
       let npcPS: ref<ScriptedPuppetPS> = puppet.GetPuppetPS();
       if IsDefined(npcPS) && (npcPS.m_bnNPCIceDefeated || StreetHackSystem.IsPositionHacked(gi, puppet.GetWorldPosition())) {
+        let estimatedCost: Float = cascadeRank >= 0 ? BNQuickhackDegradationUtils.RollDecay(cascadeRank, puppet) : 0.0;
+        if estimatedCost > conditionBudget {
+          break;
+        };
+        conditionBudget -= estimatedCost;
+
         let data: ref<QuickhackData> = RPGManager.CreateSimpleQuickhackData(playerPuppet, puppet, selectedAction);
         if IsDefined(data) {
           if dispatched == 0 {

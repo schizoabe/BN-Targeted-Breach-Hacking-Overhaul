@@ -1,6 +1,7 @@
 
 module BetterNetrunning.Network
 
+import BetterNetrunningConfig.*
 import BetterNetrunning.Core.*
 import BetterNetrunning.Logging.*
 import BetterNetrunning.Marking.*
@@ -227,6 +228,38 @@ public abstract class NetworkStateUtils {
     }
   }
 
+  public static func ShowDaemonUploadCapNotification(gameInstance: GameInstance) -> Void {
+    let msg: SimpleScreenMessage;
+    msg.isShown  = true;
+    msg.duration = 4.0;
+    msg.message  = GetLocalizedTextByKey(n"Better-Netrunning-DaemonUploadCap-Notify")
+      + ToString(BetterNetrunningSettings.BreachPenaltyDurationMinutes())
+      + GetLocalizedTextByKey(n"Better-Netrunning-DaemonUploadCap-Notify-Suffix");
+    let bb: ref<IBlackboard> = GameInstance.GetBlackboardSystem(gameInstance).Get(GetAllBlackboardDefs().UI_Notifications);
+    if IsDefined(bb) {
+      bb.SetVariant(GetAllBlackboardDefs().UI_Notifications.WarningMessage, ToVariant(msg), true);
+    }
+  }
+
+  public static func TriggerDeviceLockAndICERebuild(sharedPS: ref<SharedGameplayPS>, gameInstance: GameInstance, reason: String) -> Void {
+    if !IsDefined(sharedPS) { return; }
+
+    sharedPS.m_betterNetrunningAPBreachFailedTimestamp = TimeUtils.GetCurrentTimestamp(gameInstance);
+    sharedPS.m_betterNetrunningDaemonUploadCount = 0;
+    sharedPS.m_betterNetrunningUnlockTimestampBasic   = 0.0;
+    sharedPS.m_betterNetrunningUnlockTimestampCameras = 0.0;
+    sharedPS.m_betterNetrunningUnlockTimestampTurrets = 0.0;
+    sharedPS.m_betterNetrunningUnlockTimestampNPCs    = 0.0;
+    sharedPS.m_bnIceDefeated     = false;
+    sharedPS.m_bnIceHitsApplied  = 0;
+    sharedPS.m_bnIceHitsRequired = 0;
+
+    NetworkStateUtils.ShowDaemonUploadCapNotification(gameInstance);
+    BNInfo("DaemonUploadCap", "Device locked (" + reason + ") — locked for "
+      + ToString(BetterNetrunningSettings.BreachPenaltyDurationMinutes())
+      + "m, ICE/subnet reset for reroll");
+  }
+
   public static func OnDaemonsCompleted(
     activePrograms: array<TweakDBID>,
     devicePS:       ref<ScriptableDeviceComponentPS>,
@@ -242,9 +275,15 @@ public abstract class NetworkStateUtils {
 
     let hideWasActive: Bool = IsDefined(ms) && ms.GetHidePresenceTimer() > 0.0;
 
+    let uploadHits: Int32 = 0;
+
     let i: Int32 = 0;
     while i < ArraySize(activePrograms) {
       let pid: TweakDBID = activePrograms[i];
+
+      if BNConstants.IsDaemonUploadCapTracked(pid) {
+        uploadHits += 1;
+      }
 
       if Equals(pid, BNConstants.PROGRAM_BN_ICEPICK_V1()) {
         let v1Hits: Int32 = 2 + iceAnalystBonus + RandRange(0, 4);
@@ -289,8 +328,13 @@ public abstract class NetworkStateUtils {
 
         let iceBreakerRank: Int32 = IsDefined(perkSys) ? perkSys.GetPerkLevel(BNPerk.IceBreaker) : 0;
         let iceBreakerBonus: Float = iceBreakerRank >= 2 ? 60.0 : (iceBreakerRank >= 1 ? 30.0 : 0.0);
-        if IsDefined(ms) { ms.SetDisarmICETimer(60.0 + iceBreakerBonus); }
-        BNInfo("NetworkState", "Disarm ICE — subnet gate bypassed for " + ToString(Cast<Int32>(60.0 + iceBreakerBonus)) + "s");
+        if IsDefined(ms) {
+          ms.SetDisarmICETimer(60.0 + iceBreakerBonus);
+
+          let apEntity: wref<GameObject> = devicePS.GetOwnerEntityWeak() as GameObject;
+          if IsDefined(apEntity) { ms.SetNullOrigin(apEntity.GetWorldPosition()); }
+        }
+        BNInfo("NetworkState", "Disarm ICE — subnet gate bypassed for " + ToString(Cast<Int32>(60.0 + iceBreakerBonus)) + "s, radius-unlocked within " + ToString(Cast<Int32>(BNConstants.NULL_RADIUS())) + "m of the access point");
 
       } else if Equals(pid, BNConstants.PROGRAM_SIGNAL_NOISE()) {
         if IsDefined(ms) { ms.SetSignalNoiseTimer(60.0); }
@@ -325,6 +369,21 @@ public abstract class NetworkStateUtils {
       i += 1;
     }
 
+    if uploadHits > 0 {
+      let cap: Int32 = BetterNetrunningSettings.DaemonUploadCap();
+      let sharedPS: ref<SharedGameplayPS> = devicePS;
+      let apEntityForLog: wref<GameObject> = IsDefined(devicePS) ? (devicePS.GetOwnerEntityWeak() as GameObject) : null;
+      let apNameForLog: String = IsDefined(apEntityForLog) ? GetLocalizedText(apEntityForLog.GetDisplayName()) : "<unresolved>";
+      if cap > 0 && IsDefined(sharedPS) {
+        sharedPS.m_betterNetrunningDaemonUploadCount += uploadHits;
+        BNInfo("DaemonUploadCap", "entity=" + apNameForLog + " uploadHits=" + ToString(uploadHits)
+          + " newCount=" + ToString(sharedPS.m_betterNetrunningDaemonUploadCount) + "/" + ToString(cap));
+        if sharedPS.m_betterNetrunningDaemonUploadCount >= cap {
+          NetworkStateUtils.TriggerDeviceLockAndICERebuild(sharedPS, gameInstance, "cap reached, entity=" + apNameForLog);
+        }
+      }
+    }
+
     if hideWasActive
         && IsDefined(perkSys) && perkSys.GetPerkLevel(BNPerk.ZeroSignature) > 0
         && IsDefined(ms) {
@@ -345,15 +404,19 @@ public abstract class NetworkStateUtils {
           Cast<StatsObjectID>(breachPuppet.GetEntityID()));
       }
       let ntLevel: Int32 = IsDefined(perkSys) ? perkSys.GetPerkLevel(BNPerk.NeuralTap) : -1;
-      BNInfo("NetworkState", s"Neural Tap debug — perkSys defined: \(IsDefined(perkSys)), NeuralTap level: \(ntLevel)");
-      if !IsDefined(perkSys) || perkSys.GetPerkLevel(BNPerk.NeuralTap) < 2 {
+      let npcPS: ref<ScriptedPuppetPS> = breachPuppet.GetPuppetPS();
+      let useCount: Int32 = IsDefined(npcPS) ? npcPS.m_betterNetrunningUnconsciousBreachUseCount : 0;
+      BNInfo("NetworkState", s"Neural Tap debug — perkSys defined: \(IsDefined(perkSys)), NeuralTap level: \(ntLevel), use \(useCount)/3");
+      if ntLevel < 2 || useCount >= 3 {
         if IsDefined(player) {
           StatusEffectHelper.ApplyStatusEffect(breachPuppet,
             t"BaseStatusEffect.BrainMeltQuestForceKill", player.GetEntityID());
         }
-        BNInfo("NetworkState", "Neural Tap r1 — Synapse Burnout applied to unconscious NPC");
+        BNInfo("NetworkState", ntLevel < 2
+          ? "Neural Tap r1 — Synapse Burnout applied to unconscious NPC"
+          : "Neural Tap r2 — 3rd use, portable device exhausted, Synapse Burnout applied");
       } else {
-        BNInfo("NetworkState", "Neural Tap r2 — unconscious NPC spared after breach");
+        BNInfo("NetworkState", "Neural Tap r2 — unconscious NPC spared after breach (use " + ToString(useCount) + "/3)");
       }
     }
 

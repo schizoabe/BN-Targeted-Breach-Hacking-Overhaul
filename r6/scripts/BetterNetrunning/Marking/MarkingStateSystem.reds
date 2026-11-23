@@ -41,6 +41,8 @@ public class MarkingStateSystem extends ScriptableSystem {
   private let m_disarmICETimer: Float;
   private let m_signalNoiseTimer: Float;
 
+  private let m_nullOriginPos: Vector4;
+
   private let m_heatICEBonus:  Int32;
   private let m_lastHeatBand:  Int32;
 
@@ -255,6 +257,15 @@ public class MarkingStateSystem extends ScriptableSystem {
   public func GetDisarmICETimer() -> Float { return this.m_disarmICETimer; }
   public func SetDisarmICETimer(t: Float) -> Void {
     this.m_disarmICETimer = t > 0.0 ? t : 0.0;
+  }
+
+  public func SetNullOrigin(pos: Vector4) -> Void {
+    this.m_nullOriginPos = pos;
+  }
+
+  public func IsPositionNullHacked(pos: Vector4) -> Bool {
+    if this.m_disarmICETimer <= 0.0 { return false; }
+    return Vector4.Distance(this.m_nullOriginPos, pos) <= BNConstants.NULL_RADIUS();
   }
 
   public func GetSignalNoiseTimer() -> Float { return this.m_signalNoiseTimer; }

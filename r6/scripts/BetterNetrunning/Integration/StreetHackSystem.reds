@@ -23,6 +23,12 @@ public class StreetHackSystem extends ScriptableSystem {
   }
 
   public static func IsPositionHacked(gameInstance: GameInstance, pos: Vector4) -> Bool {
+    let ms: ref<MarkingStateSystem> = GameInstance.GetScriptableSystemsContainer(gameInstance)
+        .Get(BNConstants.CLASS_MARKING_STATE_SYSTEM()) as MarkingStateSystem;
+    if IsDefined(ms) && ms.IsPositionNullHacked(pos) {
+      return true;
+    }
+
     let cfg: ref<BNConfig> = BNConfig.GetInstance(gameInstance);
     if IsDefined(cfg) && cfg.streetHackDebugEnabled {
       return StreetHackSystem.MatchesZone(gameInstance, pos, BNStreetScope.Street, "Bradbury Street");
@@ -186,16 +192,23 @@ public class StreetHackSystem extends ScriptableSystem {
   public func GetActiveZoneScope() -> Int32 { return this.m_activeZoneScope; }
   public func HasActiveZone(gi: GameInstance) -> Bool { return this.IsActiveZoneValid(gi); }
 
-  public func GetBreakBoard(scope: Int32) -> TweakDBID {
-    if scope == 1 { return t"CustomHackingSystemMinigame.BNIceLoop_Street_Street_Break"; }
-    if scope == 2 { return t"CustomHackingSystemMinigame.BNIceLoop_Street_SubDistrict_Break"; }
-    return t"CustomHackingSystemMinigame.BNIceLoop_Street_District_Break";
+  public func GetBreakBoard(gi: GameInstance, scope: Int32) -> TweakDBID {
+    let perkSys: ref<BNPerkSystem> = BNPerkSystem.GetInstance(gi);
+    let hasPurge: Bool = IsDefined(perkSys) && perkSys.GetPerkLevel(BNPerk.Purge) > 0;
+    let hasSunder: Bool = IsDefined(perkSys) && perkSys.GetPerkLevel(BNPerk.Sunder) > 0;
+    let suffix: String = hasPurge && hasSunder ? "" : hasPurge ? "_FP" : hasSunder ? "_FS" : "_F";
+    if scope == 1 { return TDBID.Create("CustomHackingSystemMinigame.BNIceLoop_Street_Street_Break" + suffix); }
+    if scope == 2 { return TDBID.Create("CustomHackingSystemMinigame.BNIceLoop_Street_SubDistrict_Break" + suffix); }
+    return TDBID.Create("CustomHackingSystemMinigame.BNIceLoop_Street_District_Break" + suffix);
   }
 
-  public func GetFinishBoard(scope: Int32) -> TweakDBID {
-    if scope == 1 { return t"CustomHackingSystemMinigame.BNIceLoop_Street_Street_Finish"; }
-    if scope == 2 { return t"CustomHackingSystemMinigame.BNIceLoop_Street_SubDistrict_Finish"; }
-    return t"CustomHackingSystemMinigame.BNIceLoop_Street_District_Finish";
+  public func GetFinishBoard(gi: GameInstance, scope: Int32) -> TweakDBID {
+    let perkSys: ref<BNPerkSystem> = BNPerkSystem.GetInstance(gi);
+    let hasPurge: Bool = IsDefined(perkSys) && perkSys.GetPerkLevel(BNPerk.Purge) > 0;
+    let suffix: String = hasPurge ? "" : "_NoPurge";
+    if scope == 1 { return TDBID.Create("CustomHackingSystemMinigame.BNIceLoop_Street_Street_Finish" + suffix); }
+    if scope == 2 { return TDBID.Create("CustomHackingSystemMinigame.BNIceLoop_Street_SubDistrict_Finish" + suffix); }
+    return TDBID.Create("CustomHackingSystemMinigame.BNIceLoop_Street_District_Finish" + suffix);
   }
 
   public func LaunchStreetHackMinigameEx(
@@ -219,8 +232,8 @@ public class StreetHackSystem extends ScriptableSystem {
       hitsApplied  = 0;
     }
 
-    let breakBoard: TweakDBID   = this.GetBreakBoard(scope);
-    let finishBoard: TweakDBID  = this.GetFinishBoard(scope);
+    let breakBoard: TweakDBID   = this.GetBreakBoard(gi, scope);
+    let finishBoard: TweakDBID  = this.GetFinishBoard(gi, scope);
     let finishDaemon: TweakDBID = t"MinigameAction.BN_GainAccess";
     let networkName: String     = GetLocalizedTextByKey(n"Better-Netrunning-StreetHack-NetworkNamePrefix") + name;
 

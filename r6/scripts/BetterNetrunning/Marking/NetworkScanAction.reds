@@ -417,19 +417,15 @@ public let m_bnInjectMarkHacks: Bool;
 @wrapMethod(QuickHackableHelper)
 public final static func TranslateActionsIntoQuickSlotCommands(const actions: array<ref<DeviceAction>>, commands: script_ref<array<ref<QuickhackData>>>, gameObject: ref<GameObject>, scriptableComponentPS: ref<ScriptableDeviceComponentPS>) -> Void {
   let player: ref<PlayerPuppet> = GetPlayer(gameObject.GetGame());
-  BNTrace("NetworkScan", "TranslateActionsIntoQuickSlotCommands: entered, incoming actions=" + ToString(ArraySize(actions)) + " playerDefined=" + ToString(IsDefined(player)));
   if IsDefined(player) { player.m_bnInjectMarkHacks = true; }
   wrappedMethod(actions, commands, gameObject, scriptableComponentPS);
   if IsDefined(player) { player.m_bnInjectMarkHacks = false; }
-  BNTrace("NetworkScan", "TranslateActionsIntoQuickSlotCommands: finished, commands=" + ToString(ArraySize(Deref(commands))));
 }
 
 @wrapMethod(RPGManager)
 public final static func GetPlayerQuickHackListWithQuality(player: wref<PlayerPuppet>) -> array<PlayerQuickhackData> {
   let list: array<PlayerQuickhackData> = wrappedMethod(player);
   if !IsDefined(player) || !player.m_bnInjectMarkHacks { return list; }
-
-  BNTrace("NetworkScan", "GetPlayerQuickHackListWithQuality: flag set, injecting BNMarkDevice/BNUnmarkDevice records");
 
   let ids: array<TweakDBID>;
   ArrayPush(ids, t"QuickHack.BNMarkDevice");
@@ -448,7 +444,6 @@ public final static func GetPlayerQuickHackListWithQuality(player: wref<PlayerPu
       BNWarn("NetworkScan", "GetPlayerQuickHackListWithQuality: record not found for " + TDBID.ToStringDEBUG(ids[i]));
     } else if !present {
       ArrayPush(list, new PlayerQuickhackData(ItemID.None(), record, 5));
-      BNTrace("NetworkScan", "GetPlayerQuickHackListWithQuality: injected " + TDBID.ToStringDEBUG(ids[i]));
     }
     i += 1;
   }

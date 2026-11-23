@@ -3,6 +3,9 @@ module BetterNetrunning.Integration
 
 import BetterNetrunning.Logging.*
 import BetterNetrunningConfig.*
+import BetterNetrunning.Core.*
+import BetterNetrunning.Utils.*
+import BetterNetrunning.Network.*
 
 @addField(ScriptableDeviceComponentPS)
 public let m_isSJKIStandaloneDevice: Bool;
@@ -60,6 +63,10 @@ protected const func ShouldExposePersonalLinkAction() -> Bool {
     this.m_bnIceHitsApplied = 0;
     this.m_isSJKIStandaloneDevice = false;
     BNInfo("TurnAuthFix", "One-time device re-lock applied");
+  }
+
+  if !this.HasPersonalLinkSlot() && !BreachLockUtils.IsJackInLockedByAPBreachFailure(this) {
+    this.SetHasPersonalLinkSlot(true);
   }
 
   if this.IsPersonalLinkConnecting()                                                                      { return false; }
@@ -154,6 +161,7 @@ protected func ResolvePersonalLinkConnection(evt: ref<TogglePersonalLink>, abort
       return;
     }
     if Equals(this.m_personalLinkStatus, EPersonalLinkConnectionStatus.CONNECTED) {
+
       BNDebug("HackThePlanet", "ResolvePersonalLinkConnection: opening HUD");
       SJKI_OpenBreachHUD(this);
     } else {
@@ -201,7 +209,8 @@ public func FinalizeNetrunnerDive(state: HackingMinigameState) -> Void {
 
     this.BN_SJKIHandleSuccess(gi);
   } else if Equals(state, HackingMinigameState.Failed) {
-    let currentTime: Float = GameInstance.GetTimeSystem(gi).GetGameTimeStamp();
+
+    let currentTime: Float = TimeUtils.GetCurrentTimestamp(gi);
     this.m_betterNetrunningAPBreachFailedTimestamp = currentTime;
     BNDebug("HackThePlanet", "FinalizeNetrunnerDive: stamped AP failure timestamp=" + ToString(currentTime));
   }

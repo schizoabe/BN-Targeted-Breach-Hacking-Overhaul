@@ -60,6 +60,11 @@ public class BetterNetrunningSettings {
         return IsDefined(cfg) ? cfg.breachPenaltyDurationMinutes : 10;
     }
 
+    public static func DaemonUploadCap() -> Int32 {
+        let cfg: ref<BNConfig> = BNConfig.GetInstance(GetGameInstance());
+        return IsDefined(cfg) ? cfg.daemonUploadCap : 3;
+    }
+
     public static func EnableDebugLog() -> Bool {
         let cfg: ref<BNConfig> = BNConfig.GetInstance(GetGameInstance());
         return IsDefined(cfg) ? cfg.enableDebugLog : false;

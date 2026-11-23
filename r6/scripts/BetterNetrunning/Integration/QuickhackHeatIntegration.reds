@@ -4,6 +4,8 @@ module BetterNetrunning.Integration
 import BetterNetrunning.Core.*
 import BetterNetrunning.Logging.*
 import BetterNetrunning.Marking.*
+import BetterNetrunning.Degradation.*
+import WeaponConditioning.*
 
 @wrapMethod(ScriptableDeviceAction)
 public func CompleteAction(gameInstance: GameInstance) -> Void {
@@ -34,6 +36,21 @@ public func CompleteAction(gameInstance: GameInstance) -> Void {
     heat *= 0.5;
     BNDebug("QuickhackHeat", "Signal Noise active — quickhack heat halved");
   }
+
+  let family: CName = BNQuickhackDegradationUtils.GetFamily(this.GetObjectActionID());
+  let installedItemID: ItemID = BNQuickhackDegradationUtils.FindInstalledItemForFamily(gameInstance, player, family);
+  if ItemID.IsValid(installedItemID) {
+    let rank: Int32 = BNQuickhackDegradationUtils.GetRankForItem(ItemID.GetTDBID(installedItemID));
+    if rank >= 0 {
+
+      let heatStatsSystem: ref<StatsSystem> = GameInstance.GetStatsSystem(gameInstance);
+      let condition: Float = GetCondition(heatStatsSystem, Cast<StatsObjectID>(installedItemID));
+      let wear: Float = 1.0 - (condition / 100.0);
+      let conditionMultiplier: Float = 1.0 + wear * 2.0;
+      heat *= conditionMultiplier;
+      BNDebug("QuickhackHeat", "Condition " + ToString(condition) + "% -> heat x" + ToString(conditionMultiplier));
+    };
+  };
 
   ms.AddSessionHeat(heat);
   BNInfo("QuickhackHeat", "Quickhack used — heat +" + ToString(heat));

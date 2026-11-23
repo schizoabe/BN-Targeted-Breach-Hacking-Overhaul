@@ -81,6 +81,7 @@ private final func MarkUnconsciousNPCAsDirectlyBreached() -> Void {
   let npcPS: ref<ScriptedPuppetPS> = npcPuppet.GetPuppetPS();
   if IsDefined(npcPS) {
     npcPS.m_betterNetrunningWasDirectlyBreached = true;
+    npcPS.m_betterNetrunningUnconsciousBreachUseCount += 1;
     DebugUtils.LogUnconsciousNPCBreachTarget(npcPuppet, npcPS, "BreachStart");
   }
 }

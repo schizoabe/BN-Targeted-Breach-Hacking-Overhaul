@@ -101,10 +101,10 @@ public final func FilterPlayerPrograms(programs: script_ref<array<MinigameProgra
     signalNoise.programName = n"SignalNoiseProtocol";
     ArrayPush(Deref(programs), signalNoise);
 
-    let exitProtoNPC: MinigameProgramData;
-    exitProtoNPC.actionID    = BNConstants.PROGRAM_BN_EXIT_PROTOCOL();
-    exitProtoNPC.programName = n"BN_ExitProtocol";
-    ArrayPush(Deref(programs), exitProtoNPC);
+    let personnelUNPC: MinigameProgramData;
+    personnelUNPC.actionID    = BNConstants.PROGRAM_UNLOCK_NPC_QUICKHACKS();
+    personnelUNPC.programName = BNConstants.LOCKEY_ACCESS();
+    ArrayPush(Deref(programs), personnelUNPC);
 
     let perkSysP: ref<BNPerkSystem>;
     if GameInstance.IsValid(gameInstance) {
@@ -323,6 +323,13 @@ public final func FilterPlayerPrograms(programs: script_ref<array<MinigameProgra
 private final func EnsureIcepickFallback(programs: script_ref<array<MinigameProgramData>>) -> Void {
   if BetterNetrunningSettings.EnableClassicMode() {
     return;
+  }
+
+  if IsDefined(this.m_entity as Device) {
+    let lockDevicePS: ref<ScriptableDeviceComponentPS> = (this.m_entity as Device).GetDevicePS();
+    if IsDefined(lockDevicePS) && BreachLockUtils.IsJackInLockedByAPBreachFailure(lockDevicePS) {
+      return;
+    }
   }
 
   if IsDefined(this.m_entity as AccessPoint) { return; }
