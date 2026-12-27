@@ -173,7 +173,7 @@ private final func HandleUnconsciousBreachSuccess(gi: GameInstance) -> Void {
     markingSystem.ShowHUDPanel();
   }
 
-  RPGManager.GiveReward(gi, t"RPGActionRewards.Hacking", Cast<StatsObjectID>(this.GetEntityID()));
+  NetworkStateUtils.GrantNetrunnerXP(gi, this.GetEntityID());
 }
 
 @addMethod(ScriptedPuppet)

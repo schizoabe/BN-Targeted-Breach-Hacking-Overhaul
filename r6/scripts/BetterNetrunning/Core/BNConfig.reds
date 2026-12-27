@@ -18,8 +18,8 @@ public class BNConfig extends ScriptableSystem {
   public let swapHUDPanelKey:    EInputKey = EInputKey.IK_None;
 
   public let quickhackUnlockDurationHours: Int32 = 6;
-  public let breachPenaltyDurationMinutes: Int32 = 10;
-  public let daemonUploadCap: Int32 = 3;
+
+  public let breachPenaltyDurationMinutes: Int32 = 60;
 
   public let enableClassicMode:            Bool = false;
   public let allowBreachUnconsciousNPCs:   Bool = true;
@@ -163,8 +163,6 @@ public class BNConfigProvider extends DVRCF_Provider {
     b.Tip(GetLocalizedTextByKey(n"Better-Netrunning-RCF-NPCBreachFailurePenaltyEnabled-Tip"));
     b.Slider("BN_BreachPenaltyDurationMinutes", GetLocalizedTextByKey(n"Better-Netrunning-RCF-BreachPenaltyDurationMinutes-Label"), 1.0, 60.0, 1.0, true);
     b.Tip(GetLocalizedTextByKey(n"Better-Netrunning-RCF-BreachPenaltyDurationMinutes-Tip"));
-    b.Slider("BN_DaemonUploadCap", GetLocalizedTextByKey(n"Better-Netrunning-RCF-DaemonUploadCap-Label"), 0.0, 10.0, 1.0, true);
-    b.Tip(GetLocalizedTextByKey(n"Better-Netrunning-RCF-DaemonUploadCap-Tip"));
 
     b.Tab(GetLocalizedTextByKey(n"Better-Netrunning-RCF-Tab-Debug"));
     b.Section(GetLocalizedTextByKey(n"Better-Netrunning-RCF-Section-Logging"));
@@ -241,7 +239,6 @@ public class BNConfigProvider extends DVRCF_Provider {
     if Equals(key, "BN_SwapHUDPanel")      { return EnumInt(c.swapHUDPanelKey); }
     if Equals(key, "BN_QuickhackUnlockDurationHours") { return c.quickhackUnlockDurationHours; }
     if Equals(key, "BN_BreachPenaltyDurationMinutes") { return c.breachPenaltyDurationMinutes; }
-    if Equals(key, "BN_DaemonUploadCap")              { return c.daemonUploadCap; }
     if Equals(key, "BN_DebugLogLevel")     { return c.debugLogLevel; }
     if Equals(key, "BN_UnconsciousBreachChoiceSlot") { return c.unconsciousBreachChoiceSlot - 1; }
     if Equals(key, "BN_StreetHackFallbackRadiusMeters") { return c.streetHackFallbackRadiusMeters; }
@@ -253,7 +250,6 @@ public class BNConfigProvider extends DVRCF_Provider {
     if !IsDefined(c) { return; }
     if Equals(key, "BN_QuickhackUnlockDurationHours") { c.quickhackUnlockDurationHours = value; return; }
     if Equals(key, "BN_BreachPenaltyDurationMinutes") { c.breachPenaltyDurationMinutes = value; return; }
-    if Equals(key, "BN_DaemonUploadCap")              { c.daemonUploadCap = value; return; }
     if Equals(key, "BN_DebugLogLevel")                { c.debugLogLevel = value; return; }
     if Equals(key, "BN_UnconsciousBreachChoiceSlot")  { c.unconsciousBreachChoiceSlot = value + 1; return; }
     if Equals(key, "BN_StreetHackFallbackRadiusMeters") { c.streetHackFallbackRadiusMeters = value; return; }

@@ -26,6 +26,10 @@ public class MarkingTickSystem extends ScriptableSystem {
   private let m_panelRefreshAccum: Float;
   private let m_hudPanelsVisible: Bool;
 
+  private let m_lastControlBlockReason: String;
+
+  public func GetCounterBreachPending() -> Float { return this.m_counterBreachPending; }
+
   private func OnAttach() -> Void {
     this.ArmTick();
     BNInfo("MarkingTick", "Native tick system attached (0.1s interval)");
@@ -60,25 +64,31 @@ public class MarkingTickSystem extends ScriptableSystem {
   }
 
   private func IsPlayerInControl(gi: GameInstance, player: wref<PlayerPuppet>) -> Bool {
-    if !IsDefined(player) { return false; }
+    if !IsDefined(player) { return this.LogControlBlockReasonOnce("no player"); }
 
     let uiBB: ref<IBlackboard> = GameInstance.GetBlackboardSystem(gi).Get(GetAllBlackboardDefs().UI_System);
     if IsDefined(uiBB) && uiBB.GetBool(GetAllBlackboardDefs().UI_System.IsInMenu) {
-      return false;
-    }
-
-    let psmBB: ref<IBlackboard> = GameInstance.GetBlackboardSystem(gi)
-      .GetLocalInstanced(player.GetEntityID(), GetAllBlackboardDefs().PlayerStateMachine);
-    if IsDefined(psmBB) && psmBB.GetInt(GetAllBlackboardDefs().PlayerStateMachine.SceneTier) >= 3 {
-      return false;
+      return this.LogControlBlockReasonOnce("UI_System.IsInMenu");
     }
 
     let rcfHub: ref<DVRCF_Hub> = DVRCF_Hub.Get(gi);
     if IsDefined(rcfHub) && rcfHub.IsOpen() {
-      return false;
+      return this.LogControlBlockReasonOnce("RCF hub open");
     }
 
+    if NotEquals(this.m_lastControlBlockReason, "") {
+      BNInfo("MarkingTick", "IsPlayerInControl=true again (was blocked by: " + this.m_lastControlBlockReason + ")");
+      this.m_lastControlBlockReason = "";
+    }
     return true;
+  }
+
+  private func LogControlBlockReasonOnce(reason: String) -> Bool {
+    if NotEquals(this.m_lastControlBlockReason, reason) {
+      this.m_lastControlBlockReason = reason;
+      BNInfo("MarkingTick", "IsPlayerInControl=false: " + reason);
+    }
+    return false;
   }
 
   private func Update(deltaTime: Float) -> Void {

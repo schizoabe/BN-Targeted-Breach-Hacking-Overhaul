@@ -52,19 +52,6 @@ private func SJKI_OpenBreachHUD(ps: ref<ScriptableDeviceComponentPS>) -> Void {
 @replaceMethod(ScriptableDeviceComponentPS)
 protected const func ShouldExposePersonalLinkAction() -> Bool {
 
-  if !this.m_bnTurnAuthFixAppliedDevice {
-    this.m_bnTurnAuthFixAppliedDevice = true;
-    this.m_hackingMinigameState = HackingMinigameState.Unknown;
-    this.m_betterNetrunningUnlockTimestampBasic   = 0.0;
-    this.m_betterNetrunningUnlockTimestampCameras = 0.0;
-    this.m_betterNetrunningUnlockTimestampTurrets = 0.0;
-    this.m_betterNetrunningUnlockTimestampNPCs    = 0.0;
-    this.m_bnIceDefeated    = false;
-    this.m_bnIceHitsApplied = 0;
-    this.m_isSJKIStandaloneDevice = false;
-    BNInfo("TurnAuthFix", "One-time device re-lock applied");
-  }
-
   if !this.HasPersonalLinkSlot() && !BreachLockUtils.IsJackInLockedByAPBreachFailure(this) {
     this.SetHasPersonalLinkSlot(true);
   }

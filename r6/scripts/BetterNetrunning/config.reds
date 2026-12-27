@@ -2,6 +2,7 @@
 module BetterNetrunningConfig
 
 import BetterNetrunning.Core.*
+import BetterNetrunning.Perks.*
 
 public class BetterNetrunningSettings {
 
@@ -56,13 +57,20 @@ public class BetterNetrunningSettings {
     }
 
     public static func BreachPenaltyDurationMinutes() -> Int32 {
+        let perkSys: ref<BNPerkSystem> = BNPerkSystem.GetInstance(GetGameInstance());
+        let rank: Int32 = IsDefined(perkSys) ? perkSys.GetPerkLevel(BNPerk.AdaptiveIntrusion) : 0;
+        if rank >= 2 { return 10; }
+        if rank >= 1 { return 30; }
         let cfg: ref<BNConfig> = BNConfig.GetInstance(GetGameInstance());
-        return IsDefined(cfg) ? cfg.breachPenaltyDurationMinutes : 10;
+        return IsDefined(cfg) ? cfg.breachPenaltyDurationMinutes : 60;
     }
 
     public static func DaemonUploadCap() -> Int32 {
-        let cfg: ref<BNConfig> = BNConfig.GetInstance(GetGameInstance());
-        return IsDefined(cfg) ? cfg.daemonUploadCap : 3;
+        let perkSys: ref<BNPerkSystem> = BNPerkSystem.GetInstance(GetGameInstance());
+        let rank: Int32 = IsDefined(perkSys) ? perkSys.GetPerkLevel(BNPerk.DeepBreach) : 0;
+        if rank >= 2 { return 7; }
+        if rank >= 1 { return 5; }
+        return 3;
     }
 
     public static func EnableDebugLog() -> Bool {

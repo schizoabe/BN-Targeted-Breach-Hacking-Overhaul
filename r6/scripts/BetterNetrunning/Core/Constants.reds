@@ -189,6 +189,16 @@ public static func CLASS_VICE_SYSTEM() -> CName {
     return 40.0;
   }
 
+  public static func OVERCLOCK_PULSE_RADIUS(rank: Int32) -> Float {
+    if rank >= 2 { return 30.0; }
+    if rank >= 1 { return 15.0; }
+    return 0.0;
+  }
+
+  public static func EMP_ICE_BYPASS_CHANCE_PERCENT() -> Int32 {
+    return 40;
+  }
+
   public static func PROGRAM_SIGNAL_NOISE() -> TweakDBID {
     return t"MinigameAction.BNSignalNoise";
   }

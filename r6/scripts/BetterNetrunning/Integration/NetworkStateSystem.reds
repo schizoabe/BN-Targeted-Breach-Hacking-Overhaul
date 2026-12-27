@@ -260,6 +260,10 @@ public abstract class NetworkStateUtils {
       + "m, ICE/subnet reset for reroll");
   }
 
+  public static func GrantNetrunnerXP(gameInstance: GameInstance, targetID: EntityID) -> Void {
+    RPGManager.GiveReward(gameInstance, t"RPGActionRewards.Hacking", Cast<StatsObjectID>(targetID));
+  }
+
   public static func OnDaemonsCompleted(
     activePrograms: array<TweakDBID>,
     devicePS:       ref<ScriptableDeviceComponentPS>,
@@ -269,6 +273,13 @@ public abstract class NetworkStateUtils {
       NetworkStateUtils.ResolveWriteTarget(devicePS, gameInstance);
 
     let ms: ref<MarkingStateSystem> = NetworkStateUtils.GetMarkingSystem(gameInstance);
+
+    if IsDefined(devicePS) {
+      let xpEntity: wref<GameObject> = devicePS.GetOwnerEntityWeak() as GameObject;
+      if IsDefined(xpEntity) {
+        NetworkStateUtils.GrantNetrunnerXP(gameInstance, xpEntity.GetEntityID());
+      }
+    }
 
     let perkSys: ref<BNPerkSystem> = BNPerkSystem.GetInstance(gameInstance);
     let iceAnalystBonus: Int32 = IsDefined(perkSys) ? perkSys.GetPerkLevel(BNPerk.ICEAnalyst) : 0;
@@ -400,8 +411,7 @@ public abstract class NetworkStateUtils {
       let player: ref<PlayerPuppet> = GetPlayer(gameInstance);
 
       if IsDefined(player) {
-        RPGManager.GiveReward(gameInstance, t"RPGActionRewards.Hacking",
-          Cast<StatsObjectID>(breachPuppet.GetEntityID()));
+        NetworkStateUtils.GrantNetrunnerXP(gameInstance, breachPuppet.GetEntityID());
       }
       let ntLevel: Int32 = IsDefined(perkSys) ? perkSys.GetPerkLevel(BNPerk.NeuralTap) : -1;
       let npcPS: ref<ScriptedPuppetPS> = breachPuppet.GetPuppetPS();

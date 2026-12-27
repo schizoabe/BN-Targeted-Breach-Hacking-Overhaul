@@ -12,6 +12,9 @@ import BetterNetrunning.Systems.*
 @if(ModuleExists("DarkFuture.Needs"))
 import DarkFuture.Needs.{DFNerveSystem, DFChangeNeedValueProps}
 
+@if(ModuleExists("TEQHeat"))
+import TEQHeat.{TEQNetwatchHeatSystem}
+
 public struct MarkEntry {
   public let entityID:          EntityID;
   public let creationTimestamp: Float;
@@ -180,6 +183,9 @@ public class MarkingStateSystem extends ScriptableSystem {
 
       if      this.m_breachMode == 1 { delta *= 1.5; }
       else if this.m_breachMode == 2 { delta *= 0.5; }
+    } else if delta < 0.0 {
+
+      this.FeedNetwatchHeatReduction(-delta);
     }
     let wasMaxed = this.m_sessionHeat >= 1.0;
     this.m_sessionHeat += delta;
@@ -200,6 +206,8 @@ public class MarkingStateSystem extends ScriptableSystem {
           + " — rolled " + ToString(rolled) + ", keeping current bonus +"
           + ToString(this.m_heatICEBonus));
       }
+
+      this.FeedNetwatchHeatBandCrossing(newBand);
     }
   }
 
@@ -248,6 +256,32 @@ public class MarkingStateSystem extends ScriptableSystem {
 
   @if(!ModuleExists("DarkFuture.Needs"))
   private func ReduceNerve(amount: Float) -> Void {}
+
+  @if(ModuleExists("TEQHeat"))
+  private func FeedNetwatchHeatBandCrossing(band: Int32) -> Void {
+    let gi: GameInstance = this.GetGameInstance();
+    let nws: ref<TEQNetwatchHeatSystem> = TEQNetwatchHeatSystem.GetInstance(gi);
+    if !IsDefined(nws) { return; };
+    let player: ref<PlayerPuppet> = GetPlayer(gi);
+
+    nws.AddHeat(band * 10, player, gamedataHackCategory.ControlHack);
+  }
+
+  @if(!ModuleExists("TEQHeat"))
+  private func FeedNetwatchHeatBandCrossing(band: Int32) -> Void {}
+
+  @if(ModuleExists("TEQHeat"))
+  private func FeedNetwatchHeatReduction(magnitude: Float) -> Void {
+    let nws: ref<TEQNetwatchHeatSystem> = TEQNetwatchHeatSystem.GetInstance(this.GetGameInstance());
+    if !IsDefined(nws) { return; };
+
+    let amount: Int32 = Cast<Int32>(magnitude * 40.0 + 0.5);
+    if amount <= 0 { return; };
+    nws.ReduceHeatSilent(amount);
+  }
+
+  @if(!ModuleExists("TEQHeat"))
+  private func FeedNetwatchHeatReduction(magnitude: Float) -> Void {}
 
   public func GetHidePresenceTimer() -> Float { return this.m_hidePresenceTimer; }
   public func SetHidePresenceTimer(t: Float) -> Void {

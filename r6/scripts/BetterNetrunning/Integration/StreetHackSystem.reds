@@ -29,6 +29,10 @@ public class StreetHackSystem extends ScriptableSystem {
       return true;
     }
 
+    if StreetHackSystem.IsPositionOverclockHacked(gameInstance, pos) {
+      return true;
+    }
+
     let cfg: ref<BNConfig> = BNConfig.GetInstance(gameInstance);
     if IsDefined(cfg) && cfg.streetHackDebugEnabled {
       return StreetHackSystem.MatchesZone(gameInstance, pos, BNStreetScope.Street, "Bradbury Street");
@@ -48,6 +52,19 @@ public class StreetHackSystem extends ScriptableSystem {
       return false;
     }
     return TimeUtils.GetCurrentTimestamp(gameInstance) < this.m_activeZoneExpiry;
+  }
+
+  private static func IsPositionOverclockHacked(gameInstance: GameInstance, pos: Vector4) -> Bool {
+    let perkSys: ref<BNPerkSystem> = BNPerkSystem.GetInstance(gameInstance);
+    let rank: Int32 = IsDefined(perkSys) ? perkSys.GetPerkLevel(BNPerk.OverclockPulse) : 0;
+    if rank <= 0 {
+      return false;
+    }
+    let player: ref<PlayerPuppet> = GetPlayer(gameInstance);
+    if !IsDefined(player) || !QuickHackableHelper.IsOverclockedStateActive(player) {
+      return false;
+    }
+    return Vector4.Distance(player.GetWorldPosition(), pos) <= BNConstants.OVERCLOCK_PULSE_RADIUS(rank);
   }
 
   private static func MatchesZone(gameInstance: GameInstance, pos: Vector4, scope: BNStreetScope, zoneName: String) -> Bool {
